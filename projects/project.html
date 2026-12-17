@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Case Study | Jasmin Mustary Promi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles/main.css" />
+  </head>
+
+  <body>
+    <div class="noise-layer" aria-hidden="true"></div>
+    <div class="custom-cursor" aria-hidden="true"></div>
+    <div id="particle-scene" class="particle-scene" aria-hidden="true" style="opacity: 0.35"></div>
+
+    <main class="case-study">
+      <div>
+        <a href="../index.html?skipIntro=1#playground" class="t-20 muted particle-disintegrate">
+          <span class="particle-disintegrate__text">← Back to work</span>
+        </a>
+      </div>
+
+      <header class="case-study__header">
+        <div class="case-study__title-row">
+          <h1 id="project-title" class="t-85">Project</h1>
+          <span id="project-year" class="t-30 muted">2025</span>
+        </div>
+        <p id="project-tagline" class="t-30"></p>
+        <span id="project-agency" class="t-16 muted uppercase"></span>
+      </header>
+
+      <div id="project-hero-media" class="case-study__hero-media"></div>
+
+      <section class="case-study__grid">
+        <div>
+          <h2 class="t-16 muted uppercase" style="margin-bottom: 12px">Overview</h2>
+          <p id="project-overview" class="t-20"></p>
+
+          <h2 class="t-16 muted uppercase" style="margin: 28px 0 12px">Collaboration</h2>
+          <p id="project-collaboration" class="t-20"></p>
+        </div>
+
+        <div>
+          <h2 class="t-16 muted uppercase" style="margin-bottom: 12px">Under the Hood: Technical Stack</h2>
+          <div id="project-stack" class="case-study__tags"></div>
+
+          <div style="margin-top: 36px">
+            <a id="project-live" href="#" target="_blank" rel="noopener" class="t-30 particle-disintegrate">
+              <span class="particle-disintegrate__text">Visit site ↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { PROJECTS, SITE_CONFIG } from "../js/data.js";
+      import { ParticleScene } from "../js/particles.js";
+      import { mountWebGLTile } from "../js/videoTiles.js";
+      import { initCustomCursor, initParticleDisintegrateLinks } from "../js/effects.js";
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const proj = PROJECTS.find((p) => p.id === id) || PROJECTS[0];
+
+      document.title = `${proj.title} | ${SITE_CONFIG.name}`;
+      document.getElementById("project-title").textContent = proj.title;
+      document.getElementById("project-year").textContent = proj.year;
+      document.getElementById("project-tagline").textContent = proj.tagline;
+      document.getElementById("project-agency").textContent = `In collaboration with ${proj.agency}`;
+      document.getElementById("project-overview").textContent = proj.overview;
+      document.getElementById("project-collaboration").textContent = proj.collaboration;
+      document.getElementById("project-live").href = proj.liveUrl;
+
+      const stackEl = document.getElementById("project-stack");
+      proj.stack.forEach((tech) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = tech;
+        stackEl.appendChild(tag);
+      });
+
+      mountWebGLTile(document.getElementById("project-hero-media"), proj, 2.5);
+
+      const caseStudy = document.querySelector(".case-study");
+
+      // Render categorized subgroups:
+      // - For "carousels": interactive arrow-controlled slide viewer matching reference UI
+      // - For "greetings-and-festives": filterable grouped image grid
+      if (proj.subgroups && proj.subgroups.length > 0 && proj.id === "carousels") {
+        const decksWrap = document.createElement("div");
+        decksWrap.style.display = "flex";
+        decksWrap.style.flexDirection = "column";
+        decksWrap.style.gap = "36px";
+
+        proj.subgroups.forEach((deck) => {
+          let current = 0;
+          const total = deck.images.length;
+
+          const card = document.createElement("section");
+          card.className = "carousel-viewer";
+
+          // Header
+          const header = document.createElement("div");
+          header.className = "carousel-viewer__header";
+          const titleEl = document.createElement("span");
+          titleEl.className = "carousel-viewer__title";
+          titleEl.textContent = `${deck.name} (${total} Slides)`;
+          const badgeEl = document.createElement("span");
+          badgeEl.className = "carousel-viewer__badge";
+          header.append(titleEl, badgeEl);
+
+          // Stage
+          const stage = document.createElement("div");
+          stage.className = "carousel-viewer__stage";
+
+          const prevBtn = document.createElement("button");
+          prevBtn.className = "carousel-viewer__arrow carousel-viewer__arrow--prev";
+          prevBtn.setAttribute("aria-label", "Previous slide");
+          prevBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+
+          const slideImg = document.createElement("img");
+          slideImg.className = "carousel-viewer__img";
+          slideImg.alt = deck.name;
+
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "carousel-viewer__arrow carousel-viewer__arrow--next";
+          nextBtn.setAttribute("aria-label", "Next slide");
+          nextBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+          stage.append(prevBtn, slideImg, nextBtn);
+
+          // Footer + segmented progress bars
+          const footer = document.createElement("div");
+          footer.className = "carousel-viewer__footer";
+
+          const meta = document.createElement("div");
+          meta.className = "carousel-viewer__meta";
+          const slideLabel = document.createElement("span");
+          const slideCounter = document.createElement("span");
+          meta.append(slideLabel, slideCounter);
+
+          const segments = document.createElement("div");
+          segments.className = "carousel-viewer__segments";
+          segments.style.gridTemplateColumns = `repeat(${total}, 1fr)`;
+
+          const segEls = deck.images.map((_, idx) => {
+            const seg = document.createElement("button");
+            seg.className = "carousel-viewer__segment";
+            seg.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+            seg.addEventListener("click", () => {
+              current = idx;
+              updateSlide();
+            });
+            segments.appendChild(seg);
+            return seg;
+          });
+
+          footer.append(meta, segments);
+          card.append(header, stage, footer);
+
+          function updateSlide() {
+            slideImg.src = "../" + encodeURI(deck.images[current]);
+            badgeEl.textContent = `${current + 1} / ${total}`;
+            slideLabel.textContent = `${deck.name} — Slide ${current + 1}`;
+            slideCounter.textContent = `Slide ${current + 1} of ${total}`;
+            segEls.forEach((el, i) => {
+              el.classList.toggle("is-active", i === current);
+            });
+          }
+
+          prevBtn.addEventListener("click", () => {
+            current = (current - 1 + total) % total;
+            updateSlide();
+          });
+
+          nextBtn.addEventListener("click", () => {
+            current = (current + 1) % total;
+            updateSlide();
+          });
+
+          updateSlide();
+          decksWrap.appendChild(card);
+        });
+
+        caseStudy.appendChild(decksWrap);
+      } else if (proj.subgroups && proj.subgroups.length > 0) {
+        const filterBar = document.createElement("div");
+        filterBar.style.display = "flex";
+        filterBar.style.flexWrap = "wrap";
+        filterBar.style.gap = "10px";
+        filterBar.style.marginTop = "12px";
+
+        const galleryWrap = document.createElement("div");
+        galleryWrap.style.display = "flex";
+        galleryWrap.style.flexDirection = "column";
+        galleryWrap.style.gap = "40px";
+
+        const renderSubgroups = (activeName) => {
+          galleryWrap.innerHTML = "";
+          const list = activeName === "All"
+            ? proj.subgroups
+            : proj.subgroups.filter((s) => s.name === activeName);
+
+          list.forEach((group) => {
+            const groupBlock = document.createElement("section");
+            const heading = document.createElement("h3");
+            heading.className = "t-20 uppercase";
+            heading.style.marginBottom = "16px";
+            heading.textContent = `${group.name} (${group.images.length})`;
+            groupBlock.appendChild(heading);
+
+            const grid = document.createElement("div");
+            grid.style.display = "grid";
+            grid.style.gridTemplateColumns = "repeat(auto-fill, minmax(220px, 1fr))";
+            grid.style.gap = "16px";
+
+            group.images.forEach((imgPath) => {
+              const img = document.createElement("img");
+              img.src = "../" + encodeURI(imgPath);
+              img.alt = `${group.name} — ${proj.title}`;
+              img.loading = "lazy";
+              img.style.width = "100%";
+              img.style.borderRadius = "6px";
+              img.style.border = "1px solid rgba(240, 242, 240, 0.1)";
+              grid.appendChild(img);
+            });
+
+            groupBlock.appendChild(grid);
+            galleryWrap.appendChild(groupBlock);
+          });
+        };
+
+        ["All", ...proj.subgroups.map((s) => s.name)].forEach((name, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "tag";
+          btn.textContent = name;
+          btn.style.cursor = "pointer";
+          if (idx === 0) {
+            btn.style.background = "var(--foreground)";
+            btn.style.color = "var(--background)";
+          }
+          btn.addEventListener("click", () => {
+            filterBar.querySelectorAll("button").forEach((b) => {
+              b.style.background = "transparent";
+              b.style.color = "var(--foreground)";
+            });
+            btn.style.background = "var(--foreground)";
+            btn.style.color = "var(--background)";
+            renderSubgroups(name);
+          });
+          filterBar.appendChild(btn);
+        });
+
+        caseStudy.appendChild(filterBar);
+        caseStudy.appendChild(galleryWrap);
+        renderSubgroups("All");
+      }
+
+      // Render video reels grid if present
+      if (proj.videos && proj.videos.length > 0) {
+        const videoGrid = document.createElement("section");
+        videoGrid.style.display = "grid";
+        videoGrid.style.gridTemplateColumns = "repeat(auto-fit, minmax(280px, 1fr))";
+        videoGrid.style.gap = "24px";
+
+        proj.videos.forEach((v) => {
+          const card = document.createElement("div");
+          const label = document.createElement("p");
+          label.className = "t-16 muted uppercase";
+          label.style.marginBottom = "10px";
+          label.textContent = v.title;
+
+          const video = document.createElement("video");
+          video.src = "../" + encodeURI(v.url);
+          video.controls = true;
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.style.width = "100%";
+          video.style.borderRadius = "6px";
+          video.style.border = "1px solid rgba(240, 242, 240, 0.1)";
+
+          card.appendChild(label);
+          card.appendChild(video);
+          videoGrid.appendChild(card);
+        });
+
+        caseStudy.appendChild(videoGrid);
+      }
+      new ParticleScene(document.getElementById("particle-scene"));
+      initCustomCursor();
+      initParticleDisintegrateLinks();
+    </script>
+  </body>
+</html>

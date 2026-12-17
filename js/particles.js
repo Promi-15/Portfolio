@@ -1,0 +1,276 @@
+// ============================================================================
+// Three.js Background Particle Scene — Matching ingrassiadaniel.it
+// - Section 1 (Hero): Centered 3D female portrait with subtle idle breathing
+//   and smooth mouse-controlled 3D parallax tilt + soft glowing cursor orb
+// - Section 2 (Statement): Portrait smoothly translates right, zooms slightly,
+//   and turns into a 3/4 profile facing left toward the Statement copy
+// - Section 2 -> 3: Horizontal equatorial slice opens, rings form, and particles
+//   coalesce into the centered 3D rotating Globe
+// ============================================================================
+
+import * as THREE from "https://esm.sh/three@0.170.0";
+import {
+  PARTICLE_COUNT,
+  sampleFemalePortraitFromImage,
+  sampleBangladeshMapFromImage,
+  generateGlobePositions,
+  generateLocationPositions,
+  generateHelixPositions,
+  generateFramePositions,
+} from "./femaleFigure.js";
+
+const VERTEX_SHADER = `
+  uniform float uTime;
+  uniform float uPixelRatio;
+  uniform vec2 uMouseParallax; // Subtle 3D tilt on Hero
+
+  uniform float uStatementT;   // 0.0 (Hero) -> 1.0 (Statement 3/4 right-shifted)
+  uniform float uMix12;        // Statement -> Sliced 3D Globe
+  uniform float uMix23;        // Globe -> Location
+  uniform float uMix34;        // Location -> Helix
+  uniform float uMix45;        // Helix -> Frame
+
+  attribute vec3 aTarget2;
+  attribute vec3 aTarget3;
+  attribute vec3 aTarget4;
+  attribute vec3 aTarget5;
+  attribute float aRandom;
+  attribute float aBrightness;
+
+  varying float vAlpha;
+  varying float vBrightness;
+
+  vec3 rotateXY(vec3 p, float yaw, float pitch) {
+    float cy = cos(yaw);
+    float sy = sin(yaw);
+    vec3 ry = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
+
+    float cp = cos(pitch);
+    float sp = sin(pitch);
+    return vec3(ry.x, ry.y * cp + ry.z * sp, -ry.y * sp + ry.z * cp);
+  }
+
+  void main() {
+    // 1. Hero -> Statement: smooth translate right (clears Statement text), slight zoom, turn left
+    float st = uStatementT * uStatementT * (3.0 - 2.0 * uStatementT);
+    float heroActive = 1.0 - smoothstep(0.0, 0.5, uMix12);
+
+    float yaw = uMouseParallax.x * 0.16 * heroActive - st * 0.52;
+    float pitch = -uMouseParallax.y * 0.08 * heroActive;
+    float scale = mix(1.0, 1.15, st);
+
+    vec3 portraitPos = rotateXY(position * scale, yaw, pitch);
+    portraitPos.x += st * 1.15;
+    portraitPos.y -= st * 0.06;
+
+    // Subtle idle breathing / micro-shimmer on the portrait
+    float breathAmp = 0.0028 * heroActive;
+    portraitPos.x += sin(uTime * 0.85 + aRandom * 6.2831 + position.y * 2.0) * breathAmp;
+    portraitPos.y += cos(uTime * 0.72 + aRandom * 6.2831 + position.x * 2.0) * breathAmp;
+
+    // 2. Statement -> Globe:
+    //    Phase A (0.0 -> 0.42): Open clean horizontal equatorial slice & drift to center
+    //    Phase B (0.38 -> 1.00): Coalesce separated halves into centered 3D Globe
+    float sliceOpenT = smoothstep(0.0, 0.42, uMix12);
+    sliceOpenT = sliceOpenT * sliceOpenT * (3.0 - 2.0 * sliceOpenT);
+    float halfSign = position.y >= 0.28 ? 1.0 : -1.0;
+
+    vec3 slicedPortrait = portraitPos;
+    slicedPortrait.x = mix(portraitPos.x, portraitPos.x - 1.15 * st, sliceOpenT);
+    slicedPortrait.y += halfSign * sliceOpenT * (1.0 - smoothstep(0.55, 1.0, uMix12)) * 0.58;
+
+    float globeMorphT = smoothstep(0.38, 1.0, uMix12);
+    globeMorphT = globeMorphT * globeMorphT * (3.0 - 2.0 * globeMorphT);
+
+    vec3 pos = mix(slicedPortrait, aTarget2, globeMorphT);
+    pos = mix(pos, aTarget3, uMix23);
+    pos = mix(pos, aTarget4, uMix34);
+    pos = mix(pos, aTarget5, uMix45);
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    float baseSize = 1.0 + aRandom * 0.42 + aBrightness * 0.38;
+    gl_PointSize = baseSize * uPixelRatio * (3.9 / max(1.0, -mvPosition.z));
+
+    float portraitBright = mix(aBrightness, 0.70, uMix12);
+    float shimmer = 0.94 + 0.06 * sin(uTime * 1.3 + aRandom * 10.0);
+    vBrightness = portraitBright;
+    vAlpha = (0.24 + portraitBright * 0.56) * shimmer;
+  }
+`;
+
+const FRAGMENT_SHADER = `
+  varying float vAlpha;
+  varying float vBrightness;
+
+  void main() {
+    vec2 center = gl_PointCoord - vec2(0.5);
+    float dist = length(center);
+    if (dist > 0.5) discard;
+
+    float strength = smoothstep(0.5, 0.14, dist);
+
+    vec3 softGray = vec3(0.55, 0.56, 0.56);
+    vec3 softWhite = vec3(0.92, 0.93, 0.92);
+    vec3 col = mix(softGray, softWhite, vBrightness);
+
+    gl_FragColor = vec4(col, strength * vAlpha);
+  }
+`;
+
+export class ParticleScene {
+  constructor(container) {
+    this.container = container;
+    this.clock = new THREE.Clock();
+
+    this.targetMouse = new THREE.Vector2(0, 0);
+    this.smoothMouse = new THREE.Vector2(0, 0);
+
+    this.state = {
+      mix01: 0, // Used as uStatementT (Hero -> 3/4 Statement pose)
+      mix12: 0, // Statement -> Globe
+      mix23: 0, // Globe -> Location
+      mix34: 0, // Location -> Helix
+      mix45: 0, // Helix -> Frame
+    };
+
+    this.init();
+    this.loadPortraitParticles();
+    this.bindEvents();
+    this.animate();
+  }
+
+  init() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    this.camera.position.set(0, 0.05, 4.6);
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    this.renderer.setSize(width, height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.container.appendChild(this.renderer.domElement);
+
+    this.geometry = new THREE.BufferGeometry();
+    const pos0 = new Float32Array(PARTICLE_COUNT * 3);
+    const pos2 = generateGlobePositions(PARTICLE_COUNT);
+    const pos3 = generateLocationPositions(PARTICLE_COUNT);
+    const pos4 = generateHelixPositions(PARTICLE_COUNT);
+    const pos5 = generateFramePositions(PARTICLE_COUNT);
+
+    const randoms = new Float32Array(PARTICLE_COUNT);
+    const brightness = new Float32Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      randoms[i] = Math.random();
+      brightness[i] = 0.0;
+    }
+
+    this.geometry.setAttribute("position", new THREE.BufferAttribute(pos0, 3));
+    this.geometry.setAttribute("aTarget2", new THREE.BufferAttribute(pos2, 3));
+    this.geometry.setAttribute("aTarget3", new THREE.BufferAttribute(pos3, 3));
+    this.geometry.setAttribute("aTarget4", new THREE.BufferAttribute(pos4, 3));
+    this.geometry.setAttribute("aTarget5", new THREE.BufferAttribute(pos5, 3));
+    this.geometry.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 1));
+    this.geometry.setAttribute("aBrightness", new THREE.BufferAttribute(brightness, 1));
+
+    this.material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uMouseParallax: { value: new THREE.Vector2(0, 0) },
+        uStatementT: { value: 0 },
+        uMix12: { value: 0 },
+        uMix23: { value: 0 },
+        uMix34: { value: 0 },
+        uMix45: { value: 0 },
+      },
+    });
+
+    this.points = new THREE.Points(this.geometry, this.material);
+    this.scene.add(this.points);
+  }
+
+  async loadPortraitParticles() {
+    const [{ positions, brightness }, bdMapPositions] = await Promise.all([
+      sampleFemalePortraitFromImage(PARTICLE_COUNT),
+      sampleBangladeshMapFromImage(PARTICLE_COUNT),
+    ]);
+    this.geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    this.geometry.setAttribute("aBrightness", new THREE.BufferAttribute(brightness, 1));
+    this.geometry.setAttribute("aTarget3", new THREE.BufferAttribute(bdMapPositions, 3));
+    this.geometry.attributes.position.needsUpdate = true;
+    this.geometry.attributes.aBrightness.needsUpdate = true;
+    this.geometry.attributes.aTarget3.needsUpdate = true;
+  }
+
+  setScrollMixes({ mix01, mix12, mix23, mix34, mix45 }) {
+    this.state.mix01 = mix01;
+    this.state.mix12 = mix12;
+    this.state.mix23 = mix23;
+    this.state.mix34 = mix34;
+    this.state.mix45 = mix45;
+  }
+
+  bindEvents() {
+    window.addEventListener("resize", () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+      const pr = Math.min(window.devicePixelRatio, 2);
+      this.renderer.setPixelRatio(pr);
+      this.material.uniforms.uPixelRatio.value = pr;
+    });
+
+    const onPointerMove = (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = -((e.clientY / window.innerHeight) * 2 - 1);
+      this.targetMouse.set(
+        Math.max(-1, Math.min(1, nx)),
+        Math.max(-1, Math.min(1, ny))
+      );
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("mousemove", onPointerMove);
+    document.addEventListener("mouseleave", () => this.targetMouse.set(0, 0));
+    window.addEventListener("blur", () => this.targetMouse.set(0, 0));
+  }
+
+  animate() {
+    requestAnimationFrame(() => this.animate());
+
+    const elapsed = this.clock.getElapsedTime();
+    const u = this.material.uniforms;
+    u.uTime.value = elapsed;
+
+    this.smoothMouse.lerp(this.targetMouse, 0.06);
+    u.uMouseParallax.value.copy(this.smoothMouse);
+
+    u.uStatementT.value += (this.state.mix01 - u.uStatementT.value) * 0.08;
+    u.uMix12.value += (this.state.mix12 - u.uMix12.value) * 0.08;
+    u.uMix23.value += (this.state.mix23 - u.uMix23.value) * 0.08;
+    u.uMix34.value += (this.state.mix34 - u.uMix34.value) * 0.08;
+    u.uMix45.value += (this.state.mix45 - u.uMix45.value) * 0.08;
+
+    // Rotate globe during Section 3
+    const globeSpin = u.uMix12.value * (1 - u.uMix23.value);
+    this.points.rotation.y = globeSpin * elapsed * 0.22;
+    this.points.rotation.x = 0;
+
+    this.renderer.render(this.scene, this.camera);
+  }
+}

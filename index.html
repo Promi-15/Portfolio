@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jasmin Mustary Promi | UI/UX and Graphics Designer</title>
+    <meta
+      name="description"
+      content="I turn ambitious designs into fast, interactive web experiences. Frontend, motion and performance for agencies, designers and creative teams."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+
+  <body data-preloading="true">
+    <!-- StarsCanvas Reload Intro & Cinematic Countdown -->
+    <div id="galaxy-intro" class="galaxy-intro" aria-label="Loading intro">
+      <div id="galaxy-canvas" class="galaxy-intro__canvas"></div>
+      <div id="galaxy-countdown" class="galaxy-intro__countdown"></div>
+    </div>
+
+    <!-- Film Grain & Custom Cursor -->
+    <div class="noise-layer" aria-hidden="true"></div>
+    <div class="custom-cursor" aria-hidden="true"></div>
+
+    <!-- Fixed 3D Female Figure & Morphing Particle Canvas -->
+    <div id="particle-scene" class="particle-scene" aria-hidden="true"></div>
+
+    <!-- Fixed Spinning SVG Ring for "Working Globally" Chapter -->
+    <div class="world__ring-stage" aria-hidden="true">
+      <svg class="world__svg" viewBox="0 0 400 400">
+        <defs>
+          <path
+            id="topArc"
+            d="M 45, 200 A 155,155 0 1,1 355,200"
+          />
+          <path
+            id="bottomArc"
+            d="M 355, 200 A 155,155 0 1,1 45,200"
+          />
+        </defs>
+        <text>
+          <textPath href="#topArc" startOffset="50%" text-anchor="middle">
+            WORKING GLOBALLY
+          </textPath>
+        </text>
+        <text>
+          <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">
+            AVAILABLE EVERYWHERE
+          </textPath>
+        </text>
+      </svg>
+    </div>
+
+    <!-- Fixed Location Label -->
+    <div class="location__label">
+      <span id="location-copy" class="t-30">Based in Bangladesh</span>
+    </div>
+
+    <!-- Fixed "How I Work" Copy -->
+    <div class="how-i-work__copy">
+      <p id="how-i-work-copy" class="t-30"></p>
+    </div>
+
+    <!-- Pinned Horizontal Marquee Stage -->
+    <div id="playground-stage" class="playground__stage">
+      <span class="playground__kicker t-16 muted uppercase">Some Selected Works</span>
+      <div id="playground-track" class="playground__track">
+        <!-- Project cards injected by js/main.js -->
+        <div class="playground__closing">
+          <p id="closing-line" class="t-30"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Scroll Content -->
+    <main class="content">
+      <!-- 1. Hero (3D Female Figure) -->
+      <section class="section hero">
+        <div class="hero__copy">
+          <h1 id="hero-name" class="hero__name split blur-anim" data-split="chars">
+            Jasmin Mustary Promi
+          </h1>
+          <p id="hero-role" class="hero__role t-30 split blur-anim" data-split="words" style="--anim-delay: 0.25s">
+            UI/UX and Graphics Designer
+          </p>
+        </div>
+        <span class="hero__scroll-hint t-16 muted uppercase">Scroll to explore</span>
+      </section>
+
+      <!-- 2. Statement (Scroll-Triggered VaporizeTextCycle) -->
+      <section id="statement" class="section statement">
+        <div class="statement__inner">
+          <p id="statement-copy" class="t-30 statement__measure" aria-hidden="true"></p>
+          <canvas id="statement-vaporize-canvas" class="statement__canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- 3. Working Globally -->
+      <section class="section world" aria-label="Working globally"></section>
+
+      <!-- 4. Location -->
+      <section class="section location" aria-label="Location"></section>
+
+      <!-- 5. How I Work -->
+      <section class="section how-i-work" aria-label="How I work"></section>
+
+      <!-- 6. Playground / Selected Works -->
+      <section id="playground" class="section playground" aria-label="Selected works"></section>
+
+      <!-- 7. Contacts -->
+      <section class="section contacts">
+        <div class="contacts__inner">
+          <span class="t-16 muted uppercase">Get in touch</span>
+          <a id="contact-email" href="mailto:promi03133@gmail.com" class="contacts__email t-85 particle-disintegrate">
+            <span class="particle-disintegrate__text">promi03133@gmail.com</span>
+          </a>
+          <a id="contact-linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener" class="t-20 muted particle-disintegrate">
+            <span class="particle-disintegrate__text">or reach out on LinkedIn</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer__left">
+        <a href="./" class="monogram" data-hovered="false" aria-label="Home">
+          <span class="monogram__tooltip">hey there!</span>
+          <svg class="monogram__svg" viewBox="0 0 36 36" fill="none">
+            <circle class="monogram__ring" cx="18" cy="18" r="16" />
+            <path
+              class="monogram__swirl"
+              d="M22 11.5V20.5C22 23 20 24.5 17.5 24.5C15.2 24.5 13.8 23.2 13.5 21.2"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="footer-copyright" class="t-16 muted uppercase"></span>
+        </a>
+      </div>
+
+      <a href="./cookie-policy.html" class="t-16 muted uppercase particle-disintegrate">
+        <span class="particle-disintegrate__text">This website doesn’t use cookies. Wanna know more?</span>
+      </a>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
