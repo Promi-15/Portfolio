@@ -134,7 +134,7 @@ function initScrollChoreography(particleScene, vaporizeText) {
   updateScroll();
 }
 
-function runPreloader() {
+function runPreloader(particleScene) {
   const body = document.body;
   const heroSplit = document.querySelectorAll(".hero .blur-anim");
   const params = new URLSearchParams(window.location.search);
@@ -147,6 +147,7 @@ function runPreloader() {
     document.body.style.overflow = "";
     body.setAttribute("data-preloading", "false");
     heroSplit.forEach((el) => el.classList.add("is-revealed"));
+    if (particleScene) particleScene.triggerHeroAssemble();
 
     // Clean URL so normal browser reload still plays the intro
     const cleanUrl = window.location.pathname + window.location.hash;
@@ -166,6 +167,7 @@ function runPreloader() {
   runGalaxyIntro(() => {
     body.setAttribute("data-preloading", "false");
     heroSplit.forEach((el) => el.classList.add("is-revealed"));
+    if (particleScene) particleScene.triggerHeroAssemble();
   });
 }
 
@@ -191,5 +193,5 @@ document.addEventListener("DOMContentLoaded", () => {
     : null;
 
   initScrollChoreography(particleScene, vaporizeText);
-  runPreloader();
+  runPreloader(particleScene);
 });

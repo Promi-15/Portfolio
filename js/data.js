@@ -1,6 +1,6 @@
 // ============================================================================
 // Centralized Portfolio Data — Organized into 3 Core Categories:
-// 1. Greetings & Festives (with 8 sub-categories)
+// 1. Greetings & Festives (with 9 sub-categories)
 // 2. Motion Reels (.mp4 reels)
 // 3. Carousels (multi-slide LinkedIn decks)
 // ============================================================================
@@ -29,7 +29,7 @@ export const PROJECTS = [
     tagline:
       "Seasonal greeting cards, cultural celebrations, and festive campaign visuals organized by occasion.",
     overview:
-      "A curated collection of 59 festive and seasonal greeting creatives designed for brand social channels—spanning Holiday, Diwali, New Year, Thanksgiving, Men's Day, Victory Day, Liberation Day, and Veteran's Day.",
+      "A curated collection of 66 festive and seasonal greeting creatives designed for brand social channels—spanning Holiday, Diwali, New Year, Thanksgiving, Men's Day, Victory Day, Liberation Day, Veteran's Day, and Martin Luther King, Jr. Day.",
     collaboration:
       "Created end-to-end visual concepts, typography, custom illustrations, and color palettes tailored to each cultural and seasonal occasion.",
     stack: [
@@ -140,6 +140,18 @@ export const PROJECTS = [
           "assets/projects/greetings/veterans-day/Veteran's Day 1.png",
           "assets/projects/greetings/veterans-day/Veteran's Day 2.png",
           "assets/projects/greetings/veterans-day/Veteran's Day 3.png",
+        ],
+      },
+      {
+        name: "Martin Luther King, Jr. Day",
+        images: [
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v1.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v1.1.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v2.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v3.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v4.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v5.png",
+          "assets/projects/greetings/mlk-day/Martin Luther King, Jr. Day Greeting v6.png",
         ],
       },
     ],
