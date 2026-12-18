@@ -116,7 +116,7 @@ const VERTEX_SHADER = `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = 1.05 + aRandom * 0.45 + aBrightness * 0.42 + cursorInfluence * 0.85;
+    float baseSize = 1.15 + aRandom * 0.48 + aBrightness * 0.44 + cursorInfluence * 0.85;
     gl_PointSize = baseSize * uPixelRatio * (3.9 / max(1.0, -mvPosition.z));
 
     float portraitBright = mix(aBrightness, 0.70, uMix12);
