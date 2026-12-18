@@ -95,20 +95,32 @@ const VERTEX_SHADER = `
     portraitPos.z += cursorInfluence * 0.20;
 
     // 2. Statement -> Globe:
-    //    Phase A (0.0 -> 0.42): Open clean horizontal equatorial slice & drift to center
-    //    Phase B (0.38 -> 1.00): Coalesce separated halves into centered 3D Globe
-    float sliceOpenT = smoothstep(0.0, 0.42, uMix12);
-    sliceOpenT = sliceOpenT * sliceOpenT * (3.0 - 2.0 * sliceOpenT);
-    float halfSign = position.y >= 0.28 ? 1.0 : -1.0;
+    //    Dissolve the entire portrait into swirling 3D sand particles, then coalesce into Globe
+    float sandPhase = sin(clamp(uMix12, 0.0, 1.0) * 3.14159265);
+    sandPhase = pow(max(0.0, sandPhase), 0.85);
 
-    vec3 slicedPortrait = portraitPos;
-    slicedPortrait.x = mix(portraitPos.x, portraitPos.x - 1.15 * st, sliceOpenT);
-    slicedPortrait.y += halfSign * sliceOpenT * (1.0 - smoothstep(0.55, 1.0, uMix12)) * 0.58;
+    vec3 sandDir = normalize(vec3(
+      sin(aRandom * 62.8318 + position.y * 3.4) + 0.35 * cos(position.x * 5.0 + aRandom * 12.0),
+      cos(aRandom * 43.9822 + position.x * 3.1) + 0.35 * sin(position.y * 4.5 + aRandom * 9.0),
+      sin(aRandom * 25.1327 + position.x * 2.7 + position.y * 2.3)
+    ) + vec3(0.001));
 
-    float globeMorphT = smoothstep(0.38, 1.0, uMix12);
+    float sandDist = (0.55 + aRandom * 1.45) * sandPhase;
+    vec3 sandTurb = vec3(
+      sin(uTime * 2.1 + aRandom * 21.0 + position.y * 3.0),
+      cos(uTime * 1.8 + aRandom * 17.0 + position.x * 3.0),
+      sin(uTime * 1.6 + aRandom * 13.0)
+    ) * 0.16 * sandPhase;
+
+    float centerT = smoothstep(0.0, 0.45, uMix12);
+    vec3 sandPortrait = portraitPos;
+    sandPortrait.x = mix(portraitPos.x, portraitPos.x - 1.15 * st, centerT);
+    sandPortrait += sandDir * sandDist + sandTurb;
+
+    float globeMorphT = smoothstep(0.28, 1.0, uMix12);
     globeMorphT = globeMorphT * globeMorphT * (3.0 - 2.0 * globeMorphT);
 
-    vec3 pos = mix(slicedPortrait, aTarget2, globeMorphT);
+    vec3 pos = mix(sandPortrait, aTarget2, globeMorphT);
     pos = mix(pos, aTarget3, uMix23);
     pos = mix(pos, aTarget4, uMix34);
     pos = mix(pos, aTarget5, uMix45);
@@ -116,7 +128,7 @@ const VERTEX_SHADER = `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = 1.15 + aRandom * 0.48 + aBrightness * 0.44 + cursorInfluence * 0.85;
+    float baseSize = 1.3 + aRandom * 0.52 + aBrightness * 0.46 + cursorInfluence * 0.85;
     gl_PointSize = baseSize * uPixelRatio * (3.9 / max(1.0, -mvPosition.z));
 
     float portraitBright = mix(aBrightness, 0.70, uMix12);

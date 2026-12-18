@@ -73,7 +73,7 @@ export function sampleFemalePortraitFromImage(count = PARTICLE_COUNT) {
       const brightness = new Float32Array(count);
       const rand = seededRandom(9012);
 
-      const sceneHeight = 4.15;
+      const sceneHeight = 5.75;
       const sceneWidth = sceneHeight / aspect;
 
       for (let i = 0; i < count; i++) {
