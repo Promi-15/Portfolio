@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://promi-15.github.io/Portfolio/sitemap.xml
