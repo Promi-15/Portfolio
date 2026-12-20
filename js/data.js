@@ -16,7 +16,7 @@ export const SITE_CONFIG = {
     "I don’t just execute what’s handed to me — I bring my own creative instinct into the mix, pushing interactions, animation and visual ideas wherever they’d genuinely elevate the work.",
   closingLine: "And still working on plenty more.",
   email: "promi03133@gmail.com",
-  linkedinUrl: "https://www.linkedin.com/",
+  linkedinUrl: "https://www.linkedin.com/in/jasmin-mustary-a18a9533b/",
   copyright: "JASMIN MUSTARY PROMI — © 2026 — UI/UX & GRAPHICS DESIGNER",
 };
 
