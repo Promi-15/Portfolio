@@ -25,6 +25,9 @@ const VERTEX_SHADER = `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform vec2 uMouseParallax; // Subtle 3D tilt on Hero
+  uniform vec2 uMouseWorld;    // Exact cursor position in Hero XY plane
+  uniform float uMouseSpeed;   // Smoothed pointer speed for dynamic dispersion
+  uniform float uHeroAssemble; // 0.0 -> 1.0 entry assembly animation
 
   uniform float uStatementT;   // 0.0 (Hero) -> 1.0 (Statement 3/4 right-shifted)
   uniform float uMix12;        // Statement -> Sliced 3D Globe
@@ -62,18 +65,40 @@ const VERTEX_SHADER = `
     float st = uStatementT * uStatementT * (3.0 - 2.0 * uStatementT);
     float heroActive = 1.0 - smoothstep(0.0, 0.5, uMix12);
 
-    float yaw = uMouseParallax.x * 0.16 * heroActive - st * 0.52;
-    float pitch = -uMouseParallax.y * 0.08 * heroActive;
+    float yaw = uMouseParallax.x * 0.20 * heroActive - st * 0.52;
+    float pitch = -uMouseParallax.y * 0.11 * heroActive;
     float scale = mix(1.0, 1.15, st);
 
     vec3 portraitPos = rotateXY(position * scale, yaw, pitch);
     portraitPos.x += st * 1.15;
     portraitPos.y -= st * 0.06;
 
-    // Subtle idle breathing / micro-shimmer on the portrait
-    float breathAmp = 0.0028 * heroActive;
-    portraitPos.x += sin(uTime * 0.85 + aRandom * 6.2831 + position.y * 2.0) * breathAmp;
-    portraitPos.y += cos(uTime * 0.72 + aRandom * 6.2831 + position.x * 2.0) * breathAmp;
+    // Smooth Hero entry assembly from scattered 3D cloud
+    float assembleT = clamp((uHeroAssemble - aRandom * 0.25) / 0.75, 0.0, 1.0);
+    float assembleEase = assembleT * assembleT * (3.0 - 2.0 * assembleT);
+    vec3 scatterDir = normalize(vec3(
+      sin(aRandom * 62.8318 + position.y * 4.0),
+      cos(aRandom * 43.9822 + position.x * 4.0),
+      sin(aRandom * 25.1327 + position.x * 3.0)
+    ) + vec3(0.001));
+    portraitPos += scatterDir * (0.65 + aRandom * 1.1) * (1.0 - assembleEase) * heroActive;
+
+    // Subtle idle breathing / organic micro-shimmer on the portrait
+    float breathAmp = 0.0038 * heroActive;
+    portraitPos.x += sin(uTime * 0.9 + aRandom * 6.2831 + position.y * 2.2) * breathAmp;
+    portraitPos.y += cos(uTime * 0.78 + aRandom * 6.2831 + position.x * 2.2) * breathAmp;
+
+    // Interactive cursor repulsion, swirl & luminous orb around pointer on Hero
+    vec2 toParticle = portraitPos.xy - uMouseWorld;
+    float cursorDist = length(toParticle);
+    float cursorRadius = 0.62;
+    float cursorInfluence = (1.0 - smoothstep(0.0, cursorRadius, cursorDist)) * heroActive * (1.0 - st * 0.6) * assembleEase;
+
+    vec2 pushDir = cursorDist > 0.0001 ? toParticle / cursorDist : vec2(0.0, 1.0);
+    vec2 swirlDir = vec2(-pushDir.y, pushDir.x);
+    float pushStrength = cursorInfluence * cursorInfluence * (0.22 + uMouseSpeed * 0.24);
+    portraitPos.xy += pushDir * pushStrength + swirlDir * (cursorInfluence * 0.07 * sin(uTime * 1.7 + aRandom * 6.2831));
+    portraitPos.z += cursorInfluence * 0.20;
 
     // 2. Statement -> Available for Work Earth:
     //    Particles detach, scatter, and flow smoothly rightward into the glowing Earth
@@ -138,7 +163,7 @@ const FRAGMENT_SHADER = `
     float dist = length(center);
     if (dist > 0.5) discard;
 
-    float strength = smoothstep(0.5, 0.14, dist);
+    float strength = smoothstep(0.5, 0.12, dist);
 
     vec3 softGray = vec3(0.55, 0.56, 0.56);
     vec3 softWhite = vec3(0.92, 0.93, 0.92);
@@ -149,6 +174,52 @@ const FRAGMENT_SHADER = `
   }
 `;
 
+const AMBIENT_VERTEX_SHADER = `
+  uniform float uTime;
+  uniform float uPixelRatio;
+  uniform vec2 uMouseParallax;
+  uniform vec2 uMouseWorld;
+  uniform float uFade;
+
+  attribute float aRandom;
+  attribute float aSize;
+
+  varying float vAlpha;
+
+  void main() {
+    vec3 pos = position;
+    pos.y += mod(uTime * (0.04 + aRandom * 0.05) + aRandom * 5.0, 5.2) - 2.6 - pos.y;
+    pos.x += sin(uTime * 0.35 + aRandom * 6.2831) * 0.12 - uMouseParallax.x * 0.18 * (0.4 + aRandom * 0.6);
+    pos.y -= uMouseParallax.y * 0.12 * (0.4 + aRandom * 0.6);
+
+    vec2 toCursor = pos.xy - uMouseWorld;
+    float d = length(toCursor);
+    float inf = 1.0 - smoothstep(0.0, 0.9, d);
+    if (d > 0.0001) {
+      pos.xy += (toCursor / d) * inf * 0.18;
+    }
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    gl_PointSize = (aSize + inf * 1.1) * uPixelRatio * (3.6 / max(1.0, -mvPosition.z));
+
+    float twinkle = 0.55 + 0.45 * sin(uTime * (1.1 + aRandom * 1.8) + aRandom * 20.0);
+    vAlpha = (0.14 + aRandom * 0.24 + inf * 0.32) * twinkle * uFade;
+  }
+`;
+
+const AMBIENT_FRAGMENT_SHADER = `
+  varying float vAlpha;
+
+  void main() {
+    vec2 center = gl_PointCoord - vec2(0.5);
+    float dist = length(center);
+    if (dist > 0.5) discard;
+    float glow = smoothstep(0.5, 0.05, dist);
+    gl_FragColor = vec4(0.86, 0.91, 0.96, glow * vAlpha);
+  }
+`;
+
 export class ParticleScene {
   constructor(container) {
     this.container = container;
@@ -156,6 +227,10 @@ export class ParticleScene {
 
     this.targetMouse = new THREE.Vector2(0, 0);
     this.smoothMouse = new THREE.Vector2(0, 0);
+    this.prevMouse = new THREE.Vector2(0, 0);
+    this.mouseSpeed = 0;
+    this.heroAssembleTarget = 1;
+    this.heroAssembleCurrent = 0;
 
     this.state = {
       mix01: 0, // Used as uStatementT (Hero -> 3/4 Statement pose)
@@ -224,6 +299,9 @@ export class ParticleScene {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
         uMouseParallax: { value: new THREE.Vector2(0, 0) },
+        uMouseWorld: { value: new THREE.Vector2(99, 99) },
+        uMouseSpeed: { value: 0 },
+        uHeroAssemble: { value: 0 },
         uStatementT: { value: 0 },
         uMix12: { value: 0 },
         uMix23: { value: 0 },
@@ -235,6 +313,45 @@ export class ParticleScene {
 
     this.points = new THREE.Points(this.geometry, this.material);
     this.scene.add(this.points);
+
+    // Ambient Hero particle background field
+    const ambientCount = 520;
+    const ambientGeo = new THREE.BufferGeometry();
+    const ambientPos = new Float32Array(ambientCount * 3);
+    const ambientRand = new Float32Array(ambientCount);
+    const ambientSize = new Float32Array(ambientCount);
+    for (let i = 0; i < ambientCount; i++) {
+      ambientPos[i * 3] = (Math.random() - 0.5) * 8.4;
+      ambientPos[i * 3 + 1] = (Math.random() - 0.5) * 5.2;
+      ambientPos[i * 3 + 2] = -2.2 + Math.random() * 2.8;
+      ambientRand[i] = Math.random();
+      ambientSize[i] = 1.1 + Math.random() * 1.9;
+    }
+    ambientGeo.setAttribute("position", new THREE.BufferAttribute(ambientPos, 3));
+    ambientGeo.setAttribute("aRandom", new THREE.BufferAttribute(ambientRand, 1));
+    ambientGeo.setAttribute("aSize", new THREE.BufferAttribute(ambientSize, 1));
+
+    this.ambientMaterial = new THREE.ShaderMaterial({
+      vertexShader: AMBIENT_VERTEX_SHADER,
+      fragmentShader: AMBIENT_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uMouseParallax: { value: new THREE.Vector2(0, 0) },
+        uMouseWorld: { value: new THREE.Vector2(99, 99) },
+        uFade: { value: 1 },
+      },
+    });
+    this.ambientPoints = new THREE.Points(ambientGeo, this.ambientMaterial);
+    this.scene.add(this.ambientPoints);
+  }
+
+  triggerHeroAssemble() {
+    this.heroAssembleCurrent = 0;
+    this.heroAssembleTarget = 1;
   }
 
   async loadPortraitParticles() {
@@ -274,6 +391,7 @@ export class ParticleScene {
       const pr = Math.min(window.devicePixelRatio, 2);
       this.renderer.setPixelRatio(pr);
       this.material.uniforms.uPixelRatio.value = pr;
+      this.ambientMaterial.uniforms.uPixelRatio.value = pr;
     });
 
     const onPointerMove = (e) => {
@@ -298,8 +416,29 @@ export class ParticleScene {
     const u = this.material.uniforms;
     u.uTime.value = elapsed;
 
-    this.smoothMouse.lerp(this.targetMouse, 0.06);
+    this.prevMouse.copy(this.smoothMouse);
+    this.smoothMouse.lerp(this.targetMouse, 0.08);
+    const moveDelta = this.smoothMouse.distanceTo(this.prevMouse);
+    this.mouseSpeed = this.mouseSpeed * 0.88 + Math.min(1.0, moveDelta * 18.0) * 0.12;
+
+    // Project normalized cursor to z = 0 plane of camera (FOV 45, z = 4.6, y = 0.05)
+    const halfH = 4.6 * Math.tan((45 * Math.PI) / 360);
+    const halfW = halfH * (window.innerWidth / Math.max(1, window.innerHeight));
+    const worldX = this.smoothMouse.x * halfW;
+    const worldY = this.smoothMouse.y * halfH + 0.05;
+
+    this.heroAssembleCurrent += (this.heroAssembleTarget - this.heroAssembleCurrent) * 0.035;
+
     u.uMouseParallax.value.copy(this.smoothMouse);
+    u.uMouseWorld.value.set(worldX, worldY);
+    u.uMouseSpeed.value = this.mouseSpeed;
+    u.uHeroAssemble.value = this.heroAssembleCurrent;
+
+    const au = this.ambientMaterial.uniforms;
+    au.uTime.value = elapsed;
+    au.uMouseParallax.value.copy(this.smoothMouse);
+    au.uMouseWorld.value.set(worldX, worldY);
+    au.uFade.value = Math.max(0, 1 - u.uStatementT.value * 1.4);
 
     u.uStatementT.value += (this.state.mix01 - u.uStatementT.value) * 0.08;
     u.uMix12.value += (this.state.mix12 - u.uMix12.value) * 0.08;
