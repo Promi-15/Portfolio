@@ -741,27 +741,186 @@ export function generateLocationPositions(count = PARTICLE_COUNT) {
 }
 
 /**
- * 4: Smooth, non-helical sweeping particle stream for "How I Work"
+ * 4: Sculptural 3D Particle Lightbulb + Flowing 3D Spiral Particle Streams
+ *    for "How I Work" section (pure black background, electric cyan, icy blue,
+ *    royal blue, and subtle violet particles; slightly angled 3D perspective)
  */
 export function generateHelixPositions(count = PARTICLE_COUNT) {
   const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
   const rand = seededRandom(5501);
 
-  for (let i = 0; i < count; i++) {
-    const t = rand();
-    const spread = (rand() - 0.5) * 0.65;
-    const depth = (rand() - 0.5) * 0.45;
+  const cx = -0.98;
+  const cy = 0.05;
+  const s = 0.88; // Compact sculptural scale for generous negative space
 
-    // Gentle S-sweep on the left side beside right-aligned "How I Work" copy
-    const x = -0.85 + Math.sin(t * Math.PI * 1.4) * 0.48 + spread * 0.55;
-    const y = (t - 0.5) * 3.1 + spread * 0.3;
-    const z = Math.cos(t * Math.PI * 1.4) * 0.25 + depth;
+  const cIce = [0.74, 0.94, 1.00];      // Icy blue highlight
+  const cCyan = [0.24, 0.88, 1.00];     // Electric cyan
+  const cRoyal = [0.20, 0.44, 0.96];    // Royal blue
+  const cViolet = [0.56, 0.30, 0.94];   // Subtle violet shadow
 
-    positions[i * 3] = x;
-    positions[i * 3 + 1] = y;
-    positions[i * 3 + 2] = z;
+  function setCol(idx, t, boost = 1.0) {
+    // 0.0 = icy blue -> 0.35 = electric cyan -> 0.70 = royal blue -> 1.0 = violet
+    let r, g, b;
+    if (t < 0.35) {
+      const k = t / 0.35;
+      r = cIce[0] + (cCyan[0] - cIce[0]) * k;
+      g = cIce[1] + (cCyan[1] - cIce[1]) * k;
+      b = cIce[2] + (cCyan[2] - cIce[2]) * k;
+    } else if (t < 0.70) {
+      const k = (t - 0.35) / 0.35;
+      r = cCyan[0] + (cRoyal[0] - cCyan[0]) * k;
+      g = cCyan[1] + (cRoyal[1] - cCyan[1]) * k;
+      b = cCyan[2] + (cRoyal[2] - cCyan[2]) * k;
+    } else {
+      const k = (t - 0.70) / 0.30;
+      r = cRoyal[0] + (cViolet[0] - cRoyal[0]) * k;
+      g = cRoyal[1] + (cViolet[1] - cRoyal[1]) * k;
+      b = cRoyal[2] + (cViolet[2] - cRoyal[2]) * k;
+    }
+    colors[idx * 3] = Math.min(1, r * boost);
+    colors[idx * 3 + 1] = Math.min(1, g * boost);
+    colors[idx * 3 + 2] = Math.min(1, b * boost);
   }
-  return positions;
+
+  // Slightly angled 3D perspective transform (subtle yaw + pitch)
+  const yaw = -0.22;
+  const pitch = 0.16;
+  const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+  const cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
+
+  function placePoint(idx, lx, ly, lz, colorT, boost) {
+    // Rotate by yaw (Y) then pitch (X)
+    const x1 = lx * cyaw + lz * syaw;
+    const z1 = -lx * syaw + lz * cyaw;
+    const y2 = ly * cpitch - z1 * spitch;
+    const z2 = ly * spitch + z1 * cpitch;
+
+    positions[idx * 3] = cx + x1 * s;
+    positions[idx * 3 + 1] = cy + y2 * s;
+    positions[idx * 3 + 2] = z2 * s;
+    setCol(idx, Math.max(0, Math.min(1, colorT)), boost);
+  }
+
+  function bulbRadius(y) {
+    if (y >= 0.32) {
+      const dy = (y - 0.32) / 0.74;
+      return Math.sqrt(Math.max(0, 1 - dy * dy)) * 0.74;
+    }
+    const t = (0.32 - y) / 1.04;
+    const smooth = t * t * (3 - 2 * t);
+    return 0.74 - smooth * 0.47;
+  }
+
+  const glassEnd = Math.floor(count * 0.56);
+  const filamentEnd = Math.floor(count * 0.68);
+  const baseEnd = Math.floor(count * 0.82);
+
+  let i = 0;
+
+  // 1. Sculptural Glass Bulb Surface (even spherical distribution + Fresnel rim glow)
+  for (; i < glassEnd; i++) {
+    const u = rand();
+    const y = -0.72 + Math.pow(u, 0.90) * 1.78;
+    const maxR = bulbRadius(y);
+    const angle = rand() * Math.PI * 2;
+
+    // Fresnel-like rim concentration on 3D surface (sin^2 view angle)
+    const onRim = rand() < 0.65;
+    const radialScale = onRim
+      ? 0.92 + Math.pow(rand(), 2.0) * 0.11
+      : 0.45 + Math.pow(rand(), 0.6) * 0.50;
+
+    const r = maxR * radialScale;
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+
+    // Cinematic lighting: bright cyan highlights on upper-right, deep blue/violet in lower shadows
+    const upperLight = Math.max(0, (y + 0.5) / 1.6) * 0.6 + Math.max(0, x / 0.8) * 0.25;
+    const colorT = 0.88 - upperLight * 0.75;
+    const rimBoost = onRim ? 0.85 + Math.max(0, y * 0.28 + x * 0.22) : 0.42 + (z / Math.max(0.1, maxR)) * 0.22;
+
+    placePoint(i, x, y, z, colorT, Math.max(0.16, rimBoost));
+  }
+
+  // 2. Delicate Inner Filament & Support Stem
+  for (; i < filamentEnd; i++) {
+    const p = (i - glassEnd) / (filamentEnd - glassEnd);
+    let x = 0, y = 0, z = 0;
+    if (p < 0.42) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const t = rand();
+      y = -0.66 + t * 0.92;
+      x = side * (0.055 + t * 0.075) + (rand() - 0.5) * 0.012;
+      z = (rand() - 0.5) * 0.025;
+    } else {
+      const t = rand() * Math.PI;
+      const coil = Math.sin(t * 16.0) * 0.02;
+      x = Math.cos(t) * 0.17 + (rand() - 0.5) * 0.012;
+      y = 0.28 + Math.sin(t) * 0.20 + coil;
+      z = Math.cos(t * 16.0) * 0.02;
+    }
+    placePoint(i, x, y, z, 0.08, 1.25);
+  }
+
+  // 3. Dimensional Threaded Screw Base (y in [-1.14, -0.72])
+  for (; i < baseEnd; i++) {
+    const t = rand();
+    const y = -0.72 - t * 0.42;
+    const angle = rand() * Math.PI * 2;
+    const isTip = t > 0.78;
+    const baseR = isTip ? 0.25 * (1 - (t - 0.78) / 0.26) : 0.26 + Math.sin(t * Math.PI * 6.0) * 0.024;
+    const radial = 0.86 + rand() * 0.14;
+
+    placePoint(
+      i,
+      Math.cos(angle) * baseR * radial,
+      y,
+      Math.sin(angle) * baseR * radial,
+      0.72 + t * 0.28,
+      0.78 + Math.max(0, Math.cos(angle)) * 0.22
+    );
+  }
+
+  // 4. Flowing 3D Spiral / Orbital Particle Streams wrapping around the bulb
+  //    (True 3D tilted ellipses with pitch + roll so they curve gracefully in front & behind)
+  const streams = [
+    { rx: 0.96, rz: 0.82, yStart: -0.55, yEnd: 0.65, tiltZ: -0.28, tiltX: 0.58, turns: 1.15 },
+    { rx: 1.04, rz: 0.88, yStart: 0.45, yEnd: -0.75, tiltZ: 0.24, tiltX: 0.52, turns: 1.05 },
+  ];
+  for (; i < count; i++) {
+    const st = streams[i % streams.length];
+    const u = rand();
+    const theta = u * Math.PI * 2 * st.turns;
+    const spread = (rand() - 0.5) * 0.075;
+
+    const lx = Math.cos(theta) * (st.rx + spread);
+    const lz = Math.sin(theta) * (st.rz + spread);
+    const lyBase = st.yStart + (st.yEnd - st.yStart) * u;
+
+    // Apply 3D pitch (X) and roll (Z) so the stream wraps around the bulb with real depth
+    const cX = Math.cos(st.tiltX), sX = Math.sin(st.tiltX);
+    const y1 = lyBase * cX - lz * sX;
+    const z1 = lyBase * sX + lz * cX;
+
+    const cZ = Math.cos(st.tiltZ), sZ = Math.sin(st.tiltZ);
+    const x2 = lx * cZ - y1 * sZ;
+    const y2 = lx * sZ + y1 * cZ;
+
+    // Taper brightness smoothly at stream ends and behind the bulb
+    const endFade = Math.sin(u * Math.PI);
+    const depthFade = z1 > 0 ? 1.05 : 0.45;
+    placePoint(
+      i,
+      x2 + (rand() - 0.5) * 0.02,
+      y2 + (rand() - 0.5) * 0.02,
+      z1 + (rand() - 0.5) * 0.02,
+      0.18 + u * 0.72,
+      (0.35 + endFade * 0.75) * depthFade
+    );
+  }
+
+  return { positions, colors };
 }
 
 /**

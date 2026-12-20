@@ -149,7 +149,6 @@ function runPreloader(lenis) {
     document.body.style.overflow = "";
     body.setAttribute("data-preloading", "false");
     heroSplit.forEach((el) => el.classList.add("is-revealed"));
-    if (particleScene) particleScene.triggerHeroAssemble();
 
     // Clean URL so normal browser reload still plays the intro from Hero
     const cleanUrl = window.location.pathname + window.location.hash;

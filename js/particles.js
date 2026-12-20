@@ -40,6 +40,7 @@ const VERTEX_SHADER = `
   attribute vec3 aGlobeColor;
   attribute vec3 aTarget3;
   attribute vec3 aTarget4;
+  attribute vec3 aBulbColor;
   attribute vec3 aTargetWorks;
   attribute vec3 aTarget5;
   attribute float aRandom;
@@ -49,6 +50,8 @@ const VERTEX_SHADER = `
   varying float vBrightness;
   varying vec3 vGlobeColor;
   varying float vGlobeMix;
+  varying vec3 vBulbColor;
+  varying float vBulbMix;
 
   vec3 rotateXY(vec3 p, float yaw, float pitch) {
     float cy = cos(yaw);
@@ -122,7 +125,13 @@ const VERTEX_SHADER = `
 
     vec3 pos = mix(portraitPos, earthTarget, gT) + sandDisperse * (1.0 - uMix23);
     pos = mix(pos, aTarget3, uMix23);
-    pos = mix(pos, aTarget4, uMix34);
+
+    // Subtle organic shimmer & gentle orbital flow on the 3D Lightbulb
+    vec3 bulbPos = aTarget4;
+    float bulbActive = uMix34 * (1.0 - uWorksMix);
+    bulbPos.x += sin(uTime * 0.55 + aRandom * 6.2831) * 0.004 * bulbActive;
+    bulbPos.y += cos(uTime * 0.48 + aRandom * 6.2831) * 0.004 * bulbActive;
+    pos = mix(pos, bulbPos, uMix34);
 
     // Selected Works: particles disperse widely across the entire background
     float wT = uWorksMix * uWorksMix * (3.0 - 2.0 * uWorksMix);
@@ -147,6 +156,8 @@ const VERTEX_SHADER = `
     vBrightness = portraitBright;
     vGlobeColor = aGlobeColor;
     vGlobeMix = gT * (1.0 - smoothstep(0.0, 0.75, uMix23));
+    vBulbColor = aBulbColor;
+    vBulbMix = uMix34 * (1.0 - smoothstep(0.0, 0.65, uWorksMix));
     float worksFade = 1.0 - wT * (1.0 - uMix45) * 0.32;
     vAlpha = (0.24 + portraitBright * 0.56) * shimmer * worksFade;
   }
@@ -157,6 +168,8 @@ const FRAGMENT_SHADER = `
   varying float vBrightness;
   varying vec3 vGlobeColor;
   varying float vGlobeMix;
+  varying vec3 vBulbColor;
+  varying float vBulbMix;
 
   void main() {
     vec2 center = gl_PointCoord - vec2(0.5);
@@ -169,6 +182,7 @@ const FRAGMENT_SHADER = `
     vec3 softWhite = vec3(0.92, 0.93, 0.92);
     vec3 monoCol = mix(softGray, softWhite, vBrightness);
     vec3 col = mix(monoCol, vGlobeColor, vGlobeMix);
+    col = mix(col, vBulbColor, vBulbMix);
 
     gl_FragColor = vec4(col, strength * vAlpha);
   }
@@ -268,7 +282,7 @@ export class ParticleScene {
     const pos0 = new Float32Array(PARTICLE_COUNT * 3);
     const globeData = generateGlobePositions(PARTICLE_COUNT);
     const pos3 = generateLocationPositions(PARTICLE_COUNT);
-    const pos4 = generateHelixPositions(PARTICLE_COUNT);
+    const bulbData = generateHelixPositions(PARTICLE_COUNT);
     const posWorks = generateWorksCloudPositions(PARTICLE_COUNT);
     const pos5 = generateFramePositions(PARTICLE_COUNT);
 
@@ -283,7 +297,8 @@ export class ParticleScene {
     this.geometry.setAttribute("aTarget2", new THREE.BufferAttribute(globeData.positions, 3));
     this.geometry.setAttribute("aGlobeColor", new THREE.BufferAttribute(globeData.colors, 3));
     this.geometry.setAttribute("aTarget3", new THREE.BufferAttribute(pos3, 3));
-    this.geometry.setAttribute("aTarget4", new THREE.BufferAttribute(pos4, 3));
+    this.geometry.setAttribute("aTarget4", new THREE.BufferAttribute(bulbData.positions, 3));
+    this.geometry.setAttribute("aBulbColor", new THREE.BufferAttribute(bulbData.colors, 3));
     this.geometry.setAttribute("aTargetWorks", new THREE.BufferAttribute(posWorks, 3));
     this.geometry.setAttribute("aTarget5", new THREE.BufferAttribute(pos5, 3));
     this.geometry.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 1));

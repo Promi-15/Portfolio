@@ -459,7 +459,10 @@ main.content {
   background: #000000;
   pointer-events: none;
   z-index: 0;
-  opacity: calc(clamp(0, var(--globe-ready) * 1.4, 1) * clamp(0, (1 - var(--italy-ready) * 1.8), 1));
+  opacity: max(
+    calc(clamp(0, var(--globe-ready) * 1.4, 1) * clamp(0, (1 - var(--italy-ready) * 1.8), 1)),
+    calc(clamp(0, var(--work-ready) * 1.4, 1) * clamp(0, (1 - var(--works-ready) * 1.8), 1))
+  );
 }
 
 .world__copy-stage {
