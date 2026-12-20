@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Five Dysfunctions of a Team — 8 Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a060b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    width: min(94vw, calc(86vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    background: #420C18;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(48px) scale(0.985);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .slide.prev-out { transform: translateX(-48px) scale(0.985); }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); z-index: 2; }
+
+  .bg-maroon { background: #420C18; }
+  .bg-cream { background: #FDF8F9; }
+  .bg-white { background: #FFFFFF; }
+
+  .el { position: absolute; }
+  .syne { font-family: 'Syne', sans-serif; }
+  .jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .card-white { background: #FFFFFF; border-radius: 10px; }
+  .card-maroon { background: #420C18; border-radius: 10px; }
+  .card-rose { background: #F5E6E9; border-radius: 10px; }
+  .card-mid { background: #631325; border-radius: 10px; }
+  .card-pink { background: #E88A9D; border-radius: 10px; }
+
+  .f8  { font-size: clamp(9px,  0.82vw, 12.5px); }
+  .f9  { font-size: clamp(10px, 0.92vw, 13.5px); }
+  .f10 { font-size: clamp(10.5px, 1.0vw, 15px); }
+  .f11 { font-size: clamp(11.5px, 1.1vw, 16.5px); }
+  .f12 { font-size: clamp(12.5px, 1.22vw, 18.5px); }
+  .f15 { font-size: clamp(15px, 1.5vw, 23px); }
+  .f16 { font-size: clamp(16px, 1.65vw, 25px); }
+  .f18 { font-size: clamp(18px, 1.85vw, 28px); }
+  .f19 { font-size: clamp(18px, 1.9vw, 29px); }
+  .f20 { font-size: clamp(20px, 2.05vw, 31px); }
+  .f35 { font-size: clamp(28px, 3.55vw, 55px); line-height: 1.08; }
+
+  /* Table for Slide 6 */
+  table.orig-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table.orig-tbl th {
+    background: #FDF8F9;
+    color: #9E203A;
+    font-weight: 700;
+    text-align: left;
+    padding: 0.9% 1.2%;
+    border-bottom: 2px solid #E88A9D;
+    font-size: clamp(9.5px, 0.88vw, 13px);
+  }
+  table.orig-tbl td {
+    background: #FFFFFF;
+    color: #541D29;
+    padding: 0.95% 1.2%;
+    border-bottom: 1px solid #F5E6E9;
+    font-size: clamp(9.5px, 0.92vw, 13.5px);
+    line-height: 1.3;
+    vertical-align: middle;
+  }
+  table.orig-tbl td:first-child { font-weight: 700; color: #2B0912; }
+
+  .controls {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #F8CCD5;
+    font-size: 14px;
+  }
+  .controls button {
+    background: #631325;
+    color: #FDF8F9;
+    border: 1px solid #9E203A;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .controls button:hover { background: #8F1D35; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide bg-maroon active">
+    <div class="el" style="left:5.3%;top:87.0%;width:89.4%;height:0.25%;background:#F8CCD5;"></div>
+    <img class="el" src="s1_2.png" style="left:65%;top:14.6%;width:35%;height:72.4%;object-fit:contain;" alt="" />
+    <div class="el jakarta f8" style="left:86.5%;top:7.3%;color:#F8CCD5;font-weight:700;">Patrick Lencioni</div>
+    <div class="el syne f35" style="left:5.3%;top:31.1%;width:61.5%;color:#FDF8F9;font-weight:700;">The Five Dysfunctions of a Team</div>
+    <div class="el jakarta f19" style="left:5.3%;top:55.0%;width:54.7%;color:#F8CCD5;">Why talented teams still fail, and how to fix it.</div>
+    <div class="el jakarta f12" style="left:5.3%;top:77.8%;width:54.7%;color:#FDF8F9;font-weight:700;line-height:1.45;">
+      Jasmin Mustary Promi<br><span style="color:#F4A4B4;font-weight:500;">Intern UI/UX and Graphics Designer</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Introduction -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">01 &middot; INTRODUCTION</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Talent Alone Does Not Win</div>
+    <div class="el card-white" style="left:16.2%;top:31.7%;width:67.5%;height:26.3%;"></div>
+    <div class="el syne f12" style="left:18.4%;top:35.6%;color:#2B0912;font-weight:700;">What DecisionTech Had</div>
+    <div class="el jakarta f10" style="left:18.4%;top:41.1%;color:#541D29;"><strong>Executives:</strong> Deep industry pedigree</div>
+    <div class="el jakarta f10" style="left:18.4%;top:46.1%;color:#541D29;"><strong>Capital:</strong> Top-tier Silicon Valley investors</div>
+    <div class="el jakarta f10" style="left:18.4%;top:50.9%;color:#541D29;"><strong>Technology:</strong> Superior product architecture</div>
+    <div class="el card-maroon" style="left:16.2%;top:61.0%;width:67.5%;height:20.6%;"></div>
+    <img class="el" src="s2_2.png" style="left:77.9%;top:67.6%;width:3.7%;height:7.3%;" alt="" />
+    <img class="el" src="s2_3.png" style="left:78.6%;top:69.8%;width:2.2%;height:3.0%;" alt="" />
+    <div class="el jakarta f8" style="left:18.4%;top:64.9%;color:#F4A4B4;font-weight:700;">WHAT WAS MISSING</div>
+    <div class="el syne f16" style="left:18.4%;top:68.3%;color:#FFFFFF;font-weight:700;">Cohesive Teamwork</div>
+  </section>
+
+  <!-- SLIDE 3: The Model (Merged Pyramid + At a Glance Summary) -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">02 &middot; THE MODEL</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Five Dysfunctions, One Pyramid</div>
+
+    <!-- Left: 5-Level Pyramid -->
+    <div class="el" style="left:14.0%;top:24.0%;width:21.0%;height:9.0%;background:#420C18;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 1%;text-align:center;"><span class="jakarta f9" style="color:#fff;font-weight:700;">5 &middot; Inattention to Results</span></div>
+    <div class="el" style="left:11.6%;top:35.0%;width:25.8%;height:9.0%;background:#631325;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 1%;text-align:center;"><span class="jakarta f9" style="color:#fff;font-weight:700;">4 &middot; Avoidance of Accountability</span></div>
+    <div class="el" style="left:9.3%;top:46.0%;width:30.4%;height:9.0%;background:#8F1D35;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 1%;text-align:center;"><span class="jakarta f9" style="color:#fff;font-weight:700;">3 &middot; Lack of Commitment</span></div>
+    <div class="el" style="left:7.1%;top:57.0%;width:34.8%;height:9.0%;background:#B8334E;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 1%;text-align:center;"><span class="jakarta f9" style="color:#fff;font-weight:700;">2 &middot; Fear of Conflict</span></div>
+    <div class="el" style="left:5.0%;top:68.0%;width:39.0%;height:9.8%;background:#E88A9D;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 1%;text-align:center;"><span class="jakarta f10" style="color:#2B0912;font-weight:700;">1 &middot; Absence of Trust (Foundation)</span></div>
+
+    <div class="el card-rose" style="left:5.0%;top:80.5%;width:39.0%;height:11.5%;padding:1.2% 1.8%;display:flex;flex-direction:column;justify-content:center;">
+      <div class="jakarta f8" style="color:#9E203A;font-weight:700;">CHAIN REACTION &middot; SIMPLE, NOT EASY</div>
+      <div class="jakarta f9" style="color:#541D29;margin-top:2px;">Each dysfunction feeds upward; overcoming them requires daily practice.</div>
+    </div>
+
+    <!-- Right: Concise Summary of Each Dysfunction (aligned 5->1) -->
+    <div class="el card-white" style="left:47.0%;top:24.0%;width:48.0%;height:68.0%;padding:1.8% 2.4%;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="border-bottom:1px solid #F5E6E9;padding-bottom:1.4%;">
+        <div class="jakarta f9" style="color:#420C18;font-weight:700;">5 &middot; Inattention to Results</div>
+        <div class="jakarta f9" style="color:#541D29;">Putting personal status or function ahead of team goals; credit-seeking grows.</div>
+      </div>
+      <div style="border-bottom:1px solid #F5E6E9;padding-bottom:1.4%;">
+        <div class="jakarta f9" style="color:#631325;font-weight:700;">4 &middot; Avoidance of Accountability</div>
+        <div class="jakarta f9" style="color:#541D29;">Peers don’t call out missed standards; deadlines slip and only the manager enforces.</div>
+      </div>
+      <div style="border-bottom:1px solid #F5E6E9;padding-bottom:1.4%;">
+        <div class="jakarta f9" style="color:#8F1D35;font-weight:700;">3 &middot; Lack of Commitment</div>
+        <div class="jakarta f9" style="color:#541D29;">Without real input, people don’t buy in; decisions stay vague and work stalls.</div>
+      </div>
+      <div style="border-bottom:1px solid #F5E6E9;padding-bottom:1.4%;">
+        <div class="jakarta f9" style="color:#B8334E;font-weight:700;">2 &middot; Fear of Conflict</div>
+        <div class="jakarta f9" style="color:#541D29;">Avoiding passionate debate to keep peace; meetings stay polite, real talk happens after.</div>
+      </div>
+      <div>
+        <div class="jakarta f9" style="color:#9E203A;font-weight:700;">1 &middot; Absence of Trust</div>
+        <div class="jakarta f9" style="color:#541D29;">Guardedness about mistakes or doubts; help isn’t asked for and people stay guarded.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Dysfunction 01 — Absence of Trust (Left details + Right uploaded image) -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">DYSFUNCTION &nbsp; 01</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Absence of Trust</div>
+
+    <div class="el card-white" style="left:5%;top:24.7%;width:48.5%;height:45.9%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:28.1%;color:#9E203A;font-weight:700;">DYSFUNCTION 01</div>
+    <div class="el syne f12" style="left:7.5%;top:31.7%;color:#2B0912;font-weight:700;">Absence of Trust</div>
+    <div class="el jakarta f10" style="left:7.5%;top:39.3%;width:43.5%;color:#541D29;"><strong>The Symptom:</strong> Guardedness replaces genuine vulnerability.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:48.9%;width:43.5%;color:#541D29;"><strong>The Cost:</strong> Wasted energy managing behavior, dreaded meetings and low morale.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:58.4%;width:43.5%;color:#541D29;"><strong>The Remedy:</strong> Personal histories and 360-degree feedback.</div>
+
+    <div class="el card-maroon" style="left:5%;top:73.0%;width:48.5%;height:14.6%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:76.0%;color:#F4A4B4;font-weight:700;">LEADER’S ROLE</div>
+    <div class="el jakarta f10" style="left:7.5%;top:79.5%;width:43.5%;color:#FDF2F4;">Demonstrate vulnerability first, without fear.</div>
+
+    <div class="el" style="left:56.5%;top:22.0%;width:38.5%;height:68.0%;display:flex;align-items:center;justify-content:center;">
+      <img src="dysfunction01_img.png" alt="Absence of Trust" style="max-width:100%;max-height:100%;object-fit:contain;" />
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Dysfunction 02 — Fear of Conflict (Left details + Right uploaded image) -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">DYSFUNCTION &nbsp; 02</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Fear of Conflict</div>
+
+    <div class="el card-white" style="left:5%;top:24.7%;width:48.5%;height:45.9%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:28.1%;color:#9E203A;font-weight:700;">DYSFUNCTION 02</div>
+    <div class="el syne f12" style="left:7.5%;top:31.7%;color:#2B0912;font-weight:700;">Fear of Conflict</div>
+    <div class="el jakarta f10" style="left:7.5%;top:39.3%;width:43.5%;color:#541D29;"><strong>Mining:</strong> Surface buried disagreements.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:48.9%;width:43.5%;color:#541D29;"><strong>Permission:</strong> Validate heated ideological debate.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:58.4%;width:43.5%;color:#541D29;"><strong>Focus:</strong> Attack ideas, never people.</div>
+
+    <div class="el card-maroon" style="left:5%;top:73.0%;width:48.5%;height:14.6%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:76.0%;color:#F4A4B4;font-weight:700;">LEADER’S ROLE</div>
+    <div class="el jakarta f10" style="left:7.5%;top:79.5%;width:43.5%;color:#FDF2F4;">Show restraint and let the debate play out.</div>
+
+    <div class="el" style="left:56.5%;top:22.0%;width:38.5%;height:68.0%;display:flex;align-items:center;justify-content:center;">
+      <img src="dysfunction02_img.png" alt="Fear of Conflict" style="max-width:100%;max-height:100%;object-fit:contain;" />
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Dysfunctions 03 & 04 — Lack of Commitment & Avoidance of Accountability (with both images) -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:5.0%;color:#9E203A;font-weight:700;">DYSFUNCTIONS &nbsp; 03 &amp; 04</div>
+    <div class="el syne f20" style="left:5%;top:8.0%;color:#2B0912;font-weight:700;">Commitment &amp; Accountability</div>
+
+    <!-- Left Column: Dysfunction 03 (Lack of Commitment) + Image -->
+    <div class="el card-white" style="left:5%;top:18.0%;width:43.5%;height:45.0%;padding:1.8% 2.0%;display:flex;flex-direction:column;justify-content:center;">
+      <div class="jakarta f9" style="color:#9E203A;font-weight:700;">DYSFUNCTION 03 &middot; LACK OF COMMITMENT</div>
+      <div class="syne f15" style="color:#2B0912;font-weight:700;margin:4px 0 8px;">Trap vs. Clarity &amp; Buy-In</div>
+      <div class="jakarta f11" style="color:#541D29;margin-bottom:6px;line-height:1.38;"><strong>Trap (Paralysis):</strong> Ambiguity, waiting for certainty, second-guessing.</div>
+      <div class="jakarta f11" style="color:#541D29;margin-bottom:6px;line-height:1.38;"><strong>Alignment &amp; Deadlines:</strong> Cascading messages &amp; clear milestones.</div>
+      <div class="jakarta f11" style="color:#541D29;line-height:1.38;"><strong>Leader:</strong> Push closure over consensus.</div>
+    </div>
+    <div class="el" style="left:5%;top:64.5%;width:43.5%;height:31.5%;display:flex;align-items:center;justify-content:center;">
+      <img src="dysfunction03_img.png" alt="Lack of Commitment" style="max-width:100%;max-height:100%;object-fit:contain;" />
+    </div>
+
+    <!-- Right Column: Dysfunction 04 (Avoidance of Accountability) + Image -->
+    <div class="el card-white" style="left:51.5%;top:18.0%;width:43.5%;height:31.0%;padding:1.8% 2.0%;display:flex;flex-direction:column;justify-content:center;">
+      <div class="jakarta f9" style="color:#9E203A;font-weight:700;">DYSFUNCTION 04 &middot; AVOIDANCE OF ACCOUNTABILITY</div>
+      <div class="syne f15" style="color:#2B0912;font-weight:700;margin:4px 0 8px;">Peer-Driven Standards</div>
+      <div class="jakarta f11" style="color:#541D29;margin-bottom:6px;line-height:1.38;"><strong>Publish Standards:</strong> Make goals &amp; behaviors visible.</div>
+      <div class="jakarta f11" style="color:#541D29;line-height:1.38;"><strong>Reviews &amp; Rewards:</strong> Peer check-ins &amp; team-based incentives.</div>
+    </div>
+    <div class="el card-maroon" style="left:51.5%;top:50.5%;width:43.5%;height:12.5%;padding:1.2% 2.0%;display:flex;flex-direction:column;justify-content:center;">
+      <div class="jakarta f9" style="color:#F4A4B4;font-weight:700;">LEADER’S ROLE</div>
+      <div class="jakarta f10" style="color:#FDF2F4;line-height:1.35;">Let peers serve as first line of defense; step in only as final arbiter.</div>
+    </div>
+    <div class="el" style="left:51.5%;top:64.5%;width:43.5%;height:31.5%;display:flex;align-items:center;justify-content:center;">
+      <img src="dysfunction04_img.png" alt="Avoidance of Accountability" style="max-width:100%;max-height:100%;object-fit:contain;" />
+    </div>
+  </section>
+
+  <!-- SLIDE 8: Dysfunction 05 — Inattention to Results (Left details + Right uploaded image) -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">DYSFUNCTION &nbsp; 05</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Inattention to Results</div>
+
+    <div class="el card-white" style="left:5%;top:24.7%;width:48.5%;height:45.9%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:28.1%;color:#9E203A;font-weight:700;">DYSFUNCTION 05</div>
+    <div class="el syne f12" style="left:7.5%;top:31.7%;color:#2B0912;font-weight:700;">Inattention to Results</div>
+    <div class="el jakarta f10" style="left:7.5%;top:39.3%;width:43.5%;color:#541D29;"><strong>Public Scoreboards:</strong> Declare shared targets openly.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:48.9%;width:43.5%;color:#541D29;"><strong>Outcome Rewards:</strong> Tie bonuses strictly to collective wins.</div>
+    <div class="el jakarta f10" style="left:7.5%;top:58.4%;width:43.5%;color:#541D29;"><strong>True Success:</strong> Measured by what the team achieves.</div>
+
+    <div class="el card-maroon" style="left:5%;top:73.0%;width:48.5%;height:14.6%;"></div>
+    <div class="el jakarta f8" style="left:7.5%;top:76.0%;color:#F4A4B4;font-weight:700;">LEADER’S EXAMPLE</div>
+    <div class="el jakarta f10" style="left:7.5%;top:79.5%;width:43.5%;color:#FDF2F4;">Value collective results above individual prestige.</div>
+
+    <div class="el" style="left:56.5%;top:22.0%;width:38.5%;height:68.0%;display:flex;align-items:center;justify-content:center;">
+      <img src="dysfunction05_img.png" alt="Inattention to Results" style="max-width:100%;max-height:100%;object-fit:contain;" />
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Warning Signs & Office Check -->
+  <section class="slide bg-cream">
+    <div class="el jakarta f8" style="left:5%;top:6.8%;color:#9E203A;font-weight:700;">04 &middot; WARNING SIGNS &amp; OFFICE CHECK</div>
+    <div class="el syne f20" style="left:5%;top:10.0%;color:#2B0912;font-weight:700;">Dysfunction Signs &amp; Where Our Office Stands</div>
+
+    <div class="el" style="left:5%;top:20.5%;width:90%;">
+      <table class="orig-tbl">
+        <thead>
+          <tr>
+            <th style="width:21%;">Dysfunction</th>
+            <th style="width:30%;">Warning Sign</th>
+            <th style="width:15%;">Our Status</th>
+            <th style="width:34%;">What We See</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1 &middot; Trust</td><td>Members hide mistakes and rarely ask for help</td><td>&check; Strong</td><td>People usually admit mistakes and ask for help openly.</td></tr>
+          <tr><td>2 &middot; Conflict</td><td>Meetings stay quiet while real talk happens after</td><td style="color:#9E203A;font-weight:700;">! Needs attention</td><td>Meetings are often quiet; disagreements are rarely voiced openly.</td></tr>
+          <tr><td>3 &middot; Commitment</td><td>Decisions stay vague and topics keep returning</td><td>&check; Strong</td><td>Decisions are usually understood and supported by everyone.</td></tr>
+          <tr><td>4 &middot; Accountability</td><td>Missed deadlines go unmentioned between teammates</td><td>&check; Strong</td><td>Peers usually speak up directly when standards slip.</td></tr>
+          <tr><td>5 &middot; Results</td><td>Personal credit outranks shared team outcomes</td><td>&check; Strong</td><td>People usually focus on shared team targets.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="el card-maroon" style="left:5%;top:74.5%;width:90%;height:13.0%;"></div>
+    <div class="el jakarta f8" style="left:7.2%;top:76.8%;color:#F4A4B4;font-weight:700;">FOCUS AREA: FEAR OF CONFLICT</div>
+    <div class="el jakarta f10" style="left:7.2%;top:80.5%;width:85.6%;color:#FDF2F4;">Next step: before closing each meeting, ask every person for one honest concern or disagreement.</div>
+  </section>
+
+  <!-- SLIDE 7: Turnaround & Key Takeaways -->
+  <section class="slide bg-maroon">
+    <div class="el jakarta f8" style="left:5.3%;top:6.8%;color:#F4A4B4;font-weight:700;">05 &amp; 06 &middot; THE FABLE &amp; KEY TAKEAWAYS</div>
+    <div class="el syne f20" style="left:5.3%;top:10.0%;color:#FDF8F9;font-weight:700;">Kathryn’s Turnaround &amp; Key Takeaways</div>
+
+    <!-- Top Row: 4 Fable Parts -->
+    <div class="el card-white" style="left:5.3%;top:22.0%;width:21.2%;height:23.0%;padding:1.4% 1.5%;">
+      <div class="jakarta f8" style="color:#9E203A;font-weight:700;">PART 01</div>
+      <div class="syne f11" style="color:#2B0912;font-weight:700;margin:3px 0 5px;">Underachievement</div>
+      <div class="jakarta f9" style="color:#541D29;">Kathryn observes quietly for two weeks.</div>
+    </div>
+    <div class="el card-white" style="left:28.2%;top:22.0%;width:21.2%;height:23.0%;padding:1.4% 1.5%;">
+      <div class="jakarta f8" style="color:#9E203A;font-weight:700;">PART 02</div>
+      <div class="syne f11" style="color:#2B0912;font-weight:700;margin:3px 0 5px;">Lighting the Fire</div>
+      <div class="jakarta f9" style="color:#541D29;">Napa off-sites surface hidden conflict.</div>
+    </div>
+    <div class="el card-white" style="left:51.1%;top:22.0%;width:21.2%;height:23.0%;padding:1.4% 1.5%;">
+      <div class="jakarta f8" style="color:#9E203A;font-weight:700;">PART 03</div>
+      <div class="syne f11" style="color:#2B0912;font-weight:700;margin:3px 0 5px;">Heavy Lifting</div>
+      <div class="jakarta f9" style="color:#541D29;">Ending tolerance for toxic behavior.</div>
+    </div>
+    <div class="el card-rose" style="left:74.0%;top:22.0%;width:20.7%;height:23.0%;padding:1.4% 1.5%;">
+      <div class="jakarta f8" style="color:#9E203A;font-weight:700;">PART 04</div>
+      <div class="syne f11" style="color:#2B0912;font-weight:700;margin:3px 0 5px;">Market Traction</div>
+      <div class="jakarta f9" style="color:#541D29;">Revenue goals met in 3 quarters.</div>
+    </div>
+
+    <!-- Bottom Row: 3 Key Takeaways -->
+    <div class="el card-mid" style="left:5.3%;top:49.5%;width:28.5%;height:30.5%;padding:1.8% 2.0%;">
+      <div class="syne f18" style="color:#E88A9D;font-weight:700;">01</div>
+      <div class="syne f12" style="color:#FFFFFF;font-weight:700;margin:4px 0 6px;">Behavior Over Talent</div>
+      <div class="jakarta f10" style="color:#F8CCD5;">Cohesive habits outperform raw individual brilliance.</div>
+    </div>
+    <div class="el card-mid" style="left:35.75%;top:49.5%;width:28.5%;height:30.5%;padding:1.8% 2.0%;">
+      <div class="syne f18" style="color:#E88A9D;font-weight:700;">02</div>
+      <div class="syne f12" style="color:#FFFFFF;font-weight:700;margin:4px 0 6px;">Trust Comes First</div>
+      <div class="jakarta f10" style="color:#F8CCD5;">Vulnerability unlocks debate, commitment, and results.</div>
+    </div>
+    <div class="el card-pink" style="left:66.2%;top:49.5%;width:28.5%;height:30.5%;padding:1.8% 2.0%;">
+      <div class="syne f18" style="color:#2B0912;font-weight:700;">03</div>
+      <div class="syne f12" style="color:#2B0912;font-weight:700;margin:4px 0 6px;">Practice Daily</div>
+      <div class="jakarta f10" style="color:#420C18;">Disciplined rituals save time and drive execution.</div>
+    </div>
+
+    <div class="el" style="left:5.3%;top:85.6%;width:89.4%;height:0.25%;background:#F8CCD5;"></div>
+    <div class="el syne f15" style="left:5.3%;top:88.6%;color:#FFFFFF;font-weight:700;">Build Cohesion. Drive Results.</div>
+    <div class="el jakarta f8" style="left:76.7%;top:89.3%;color:#F4A4B4;">The Five Dysfunctions of a Team</div>
+  </section>
+
+  <!-- SLIDE 11: Closing (Questions? / The End) -->
+  <section class="slide bg-maroon">
+    <div class="el jakarta f8" style="left:86.5%;top:7.3%;color:#F8CCD5;font-weight:700;">Patrick Lencioni</div>
+    <video id="closingVideo" class="el" src="edited2.mp4" autoplay muted loop controls playsinline preload="auto"
+           style="left:14%;top:18.7%;width:72%;height:59.8%;border-radius:10px;background:#fff;object-fit:contain;"></video>
+    <audio id="funnyMusic" src="funny_music.wav" loop preload="auto"></audio>
+    <button id="musicToggle" class="el jakarta f9"
+            style="left:43%;top:80.5%;width:14%;padding:0.55% 0;border-radius:20px;border:1px solid #F8CCD5;background:#631325;color:#FDF8F9;font-weight:700;cursor:pointer;">
+      &#128266; Music: On
+    </button>
+    <div class="el" style="left:5.3%;top:87.0%;width:89.4%;height:0.25%;background:#F8CCD5;"></div>
+  </section>
+
+  <!-- SLIDE 12: Final Video -->
+  <section class="slide bg-white">
+    <video id="slide9Video" src="slide9.mp4" autoplay muted loop controls playsinline preload="auto"
+           style="width:100%;height:88%;object-fit:contain;background:#fff;"></video>
+    <audio id="lastFunnyMusic" src="last_funny_music.wav" loop preload="auto"></audio>
+    <button id="lastMusicToggle" class="el jakarta f9"
+            style="left:43%;top:90.0%;width:14%;padding:0.55% 0;border-radius:20px;border:1px solid #9E203A;background:#420C18;color:#FDF8F9;font-weight:700;cursor:pointer;">
+      &#128266; Music: On
+    </button>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button id="prev">&larr; Previous</button>
+  <span id="counter">1 / 11</span>
+  <button id="next">Next &rarr;</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const closingVideo = document.getElementById('closingVideo');
+  const funnyMusic = document.getElementById('funnyMusic');
+  const musicToggle = document.getElementById('musicToggle');
+  const slide9Video = document.getElementById('slide9Video');
+  const lastFunnyMusic = document.getElementById('lastFunnyMusic');
+  const lastMusicToggle = document.getElementById('lastMusicToggle');
+  let cur = 0;
+  let musicEnabled = true;
+  let lastMusicEnabled = true;
+
+  function syncFunnyMusic(playNow) {
+    if (!funnyMusic) return;
+    if (playNow && musicEnabled) {
+      funnyMusic.volume = 0.75;
+      funnyMusic.play().catch(() => {});
+    } else {
+      funnyMusic.pause();
+    }
+  }
+
+  function syncLastFunnyMusic(playNow) {
+    if (!lastFunnyMusic) return;
+    if (playNow && lastMusicEnabled) {
+      lastFunnyMusic.volume = 0.75;
+      lastFunnyMusic.play().catch(() => {});
+    } else {
+      lastFunnyMusic.pause();
+    }
+  }
+
+  if (musicToggle) {
+    musicToggle.onclick = () => {
+      musicEnabled = !musicEnabled;
+      musicToggle.innerHTML = musicEnabled ? '&#128266; Music: On' : '&#128263; Music: Off';
+      syncFunnyMusic(cur === 9 && !closingVideo.paused);
+    };
+  }
+  if (lastMusicToggle) {
+    lastMusicToggle.onclick = () => {
+      lastMusicEnabled = !lastMusicEnabled;
+      lastMusicToggle.innerHTML = lastMusicEnabled ? '&#128266; Music: On' : '&#128263; Music: Off';
+      syncLastFunnyMusic(cur === 10 && !slide9Video.paused);
+    };
+  }
+  if (closingVideo) {
+    closingVideo.addEventListener('play', () => { if (cur === 9) syncFunnyMusic(true); });
+    closingVideo.addEventListener('pause', () => syncFunnyMusic(false));
+  }
+  if (slide9Video) {
+    slide9Video.addEventListener('play', () => { if (cur === 10) syncLastFunnyMusic(true); });
+    slide9Video.addEventListener('pause', () => syncLastFunnyMusic(false));
+  }
+
+  function show(i) {
+    const nextIdx = Math.max(0, Math.min(slides.length - 1, i));
+    if (nextIdx === cur && slides[cur].classList.contains('active')) return;
+    const prevIdx = cur;
+    cur = nextIdx;
+
+    slides.forEach((s, idx) => {
+      s.classList.remove('active', 'prev-out');
+      if (idx === cur) s.classList.add('active');
+      else if (idx < cur) s.classList.add('prev-out');
+    });
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+
+    if (closingVideo) {
+      if (cur === 9) {
+        closingVideo.currentTime = 0;
+        closingVideo.play().catch(() => {});
+        if (funnyMusic) funnyMusic.currentTime = 0;
+        syncFunnyMusic(true);
+      } else if (prevIdx === 9) {
+        closingVideo.pause();
+        syncFunnyMusic(false);
+      }
+    }
+    if (slide9Video) {
+      if (cur === 10) {
+        slide9Video.currentTime = 0;
+        slide9Video.play().catch(() => {});
+        if (lastFunnyMusic) lastFunnyMusic.currentTime = 0;
+        syncLastFunnyMusic(true);
+      } else if (prevIdx === 10) {
+        slide9Video.pause();
+        syncLastFunnyMusic(false);
+      }
+    }
+  }
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+</script>
+</body>
+</html>

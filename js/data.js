@@ -316,4 +316,21 @@ export const PROJECTS = [
     ],
     palette: ["#379777", "#8b8f8c", "#f0f2f0"],
   },
+  {
+    id: "slides",
+    title: "Slides",
+    year: "2026",
+    agency: "SJI Digital (Presentation & Storytelling)",
+    tagline: "Interactive 11-slide deck — The Five Dysfunctions of a Team.",
+    overview:
+      "Designed and built an interactive, animated 16:9 presentation deck exploring 'The Five Dysfunctions of a Team'—combining custom visual storytelling, embedded video clips, audio cues, and smooth slide transitions.",
+    collaboration:
+      "Crafted full visual direction, custom slide layouts, motion pacing, and interactive web presentation delivery.",
+    stack: ["Presentation Design", "Visual Storytelling", "HTML/CSS Motion", "Video & Audio Integration", "UI Layout"],
+    liveUrl: "https://promi-15.github.io/presentation/",
+    mediaType: "image",
+    mediaUrl: "assets/projects/slides/five-dysfunctions/dysfunction01_img.png",
+    embedUrl: "assets/projects/slides/five-dysfunctions/index.html",
+    palette: ["#e88a9d", "#f0f2f0", "#420c18"],
+  },
 ];

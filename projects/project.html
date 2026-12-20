@@ -338,6 +338,42 @@
 
         corporateView.appendChild(videoGrid);
       }
+
+      // Render interactive presentation deck embed if present
+      if (proj.embedUrl) {
+        const embedCard = document.createElement("section");
+        embedCard.className = "carousel-viewer";
+
+        const header = document.createElement("div");
+        header.className = "carousel-viewer__header";
+        const titleEl = document.createElement("span");
+        titleEl.className = "carousel-viewer__title";
+        titleEl.textContent = "Interactive Presentation Deck (11 Slides)";
+        const openLink = document.createElement("a");
+        openLink.href = "../" + proj.embedUrl;
+        openLink.target = "_blank";
+        openLink.rel = "noopener";
+        openLink.className = "work-pill";
+        openLink.textContent = "Open Fullscreen ↗";
+        header.append(titleEl, openLink);
+
+        const frameWrap = document.createElement("div");
+        frameWrap.style.width = "100%";
+        frameWrap.style.aspectRatio = "16 / 10";
+        frameWrap.style.background = "#1a060b";
+
+        const iframe = document.createElement("iframe");
+        iframe.src = "../" + proj.embedUrl;
+        iframe.title = proj.title;
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "none";
+        iframe.allowFullscreen = true;
+
+        frameWrap.appendChild(iframe);
+        embedCard.append(header, frameWrap);
+        corporateView.appendChild(embedCard);
+      }
       new ParticleScene(document.getElementById("particle-scene"));
       initCustomCursor();
       initParticleDisintegrateLinks();
