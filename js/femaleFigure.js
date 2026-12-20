@@ -73,7 +73,7 @@ export function sampleFemalePortraitFromImage(count = PARTICLE_COUNT) {
       const brightness = new Float32Array(count);
       const rand = seededRandom(9012);
 
-      const sceneHeight = 3.45;
+      const sceneHeight = 2.85;
       const sceneWidth = sceneHeight / aspect;
 
       for (let i = 0; i < count; i++) {
@@ -91,7 +91,7 @@ export function sampleFemalePortraitFromImage(count = PARTICLE_COUNT) {
         const ny = 0.5 - (c.y + (rand() - 0.5) * 0.85) / sampleH;
 
         const px = nx * sceneWidth;
-        const py = ny * sceneHeight - 0.04;
+        const py = ny * sceneHeight - 0.08;
 
         const radialDist = Math.sqrt(nx * nx * 1.7 + Math.pow(ny - 0.06, 2));
         const baseCurve = Math.max(-0.22, 0.26 - radialDist * 0.58);
@@ -256,24 +256,291 @@ export function generateSwirlPositions(count = PARTICLE_COUNT) {
 }
 
 /**
- * 2: Fine-grained, evenly distributed sliced 3D Globe for "Working Globally"
+ * 2: Ultra-detailed 3D Particle Earth sampled from assets/earth-globe.jpg
+ *    (masks out the left-side "Available for Work" text so only the glowing
+ *    Earth, continents, atmospheric rim, and dotted orbital trails are sampled)
+ */
+export function sampleEarthGlobeFromImage(count = PARTICLE_COUNT) {
+  const imageUrl = new URL("../assets/earth-globe.jpg", import.meta.url).href;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+      const sampleW = 760;
+      const aspect = img.height / img.width;
+      const sampleH = Math.round(sampleW * aspect);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = sampleW;
+      canvas.height = sampleH;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, sampleW, sampleH);
+
+      const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
+      const candidates = [];
+      let totalWeight = 0;
+
+      for (let y = 0; y < sampleH; y++) {
+        const vNorm = y / sampleH;
+        for (let x = 0; x < sampleW; x++) {
+          const uNorm = x / sampleW;
+          // Exclude left-side "Available for Work" typography & cyan line
+          if (uNorm < 0.37 && vNorm > 0.32 && vNorm < 0.80) continue;
+
+          const idx = (y * sampleW + x) * 4;
+          const r = data[idx] / 255;
+          const g = data[idx + 1] / 255;
+          const b = data[idx + 2] / 255;
+          const lum = r * 0.299 + g * 0.587 + b * 0.114;
+
+          if (lum > 0.045) {
+            const weight = Math.pow(lum, 0.85);
+            totalWeight += weight;
+            candidates.push({ x, y, r, g, b, lum, cumWeight: totalWeight });
+          }
+        }
+      }
+
+      if (candidates.length === 0) {
+        resolve(generateGlobePositions(count));
+        return;
+      }
+
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const rand = seededRandom(2207);
+
+      const sceneHeight = 3.72;
+      const sceneWidth = sceneHeight / aspect;
+
+      // Approximate Earth center in scene coordinates for 3D spherical Z projection
+      const earthCx = 0.62;
+      const earthCy = -0.08;
+      const earthR = 1.48;
+
+      for (let i = 0; i < count; i++) {
+        const target = rand() * totalWeight;
+        let lo = 0;
+        let hi = candidates.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (candidates[mid].cumWeight < target) lo = mid + 1;
+          else hi = mid;
+        }
+        const c = candidates[lo];
+
+        const nx = (c.x + (rand() - 0.5) * 0.8) / sampleW - 0.5;
+        const ny = 0.5 - (c.y + (rand() - 0.5) * 0.8) / sampleH;
+
+        const px = nx * sceneWidth;
+        const py = ny * sceneHeight;
+
+        const dx = px - earthCx;
+        const dy = py - earthCy;
+        const r2 = dx * dx + dy * dy;
+        let pz = 0;
+        if (r2 < earthR * earthR) {
+          pz = Math.sqrt(earthR * earthR - r2) * 0.65;
+        } else {
+          pz = (rand() - 0.5) * 0.25;
+        }
+
+        positions[i * 3] = px;
+        positions[i * 3 + 1] = py;
+        positions[i * 3 + 2] = pz;
+
+        // Preserve luminous cyan-blue-violet palette
+        const boost = 1.15;
+        colors[i * 3] = Math.min(1, c.r * boost);
+        colors[i * 3 + 1] = Math.min(1, c.g * boost);
+        colors[i * 3 + 2] = Math.min(1, c.b * boost);
+      }
+
+      resolve({ positions, colors });
+    };
+
+    img.onerror = () => resolve(generateGlobePositions(count));
+    img.src = imageUrl;
+  });
+}
+
+/**
+ * Fallback 2: Massive, glowing 3D Particle Earth on the right side (Western Hemisphere)
+ *    with accurate North & South America coastlines, left-side shadow fade,
+ *    illuminated electric-blue atmospheric right edge, and 4 orbital trails.
  */
 export function generateGlobePositions(count = PARTICLE_COUNT) {
   const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
   const rand = seededRandom(2207);
-  const slices = 34;
 
-  for (let i = 0; i < count; i++) {
-    const slice = Math.floor(rand() * slices);
-    const lat = ((slice + 0.5) / slices) * Math.PI - Math.PI / 2;
-    const lon = rand() * Math.PI * 2;
-    const r = 1.28 + (rand() - 0.5) * 0.008;
+  const cx = 1.02; // Right 60% of canvas, extending slightly beyond right & bottom edges
+  const cy = -0.14;
+  const R = 1.68;
 
-    positions[i * 3] = r * Math.cos(lat) * Math.cos(lon);
-    positions[i * 3 + 1] = r * Math.sin(lat);
-    positions[i * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
+  const cCyan = [0.40, 0.90, 1.00];   // Electric cyan
+  const cBlue = [0.24, 0.56, 1.00];   // Electric blue
+  const cViolet = [0.64, 0.32, 0.96]; // Soft violet
+
+  function assignColor(idx, yNorm, brightness = 1.0) {
+    const t = Math.max(0, Math.min(1, 0.48 - yNorm * 0.55));
+    let r, g, b;
+    if (t < 0.48) {
+      const k = t / 0.48;
+      r = cCyan[0] + (cBlue[0] - cCyan[0]) * k;
+      g = cCyan[1] + (cBlue[1] - cCyan[1]) * k;
+      b = cCyan[2] + (cBlue[2] - cCyan[2]) * k;
+    } else {
+      const k = (t - 0.48) / 0.52;
+      r = cBlue[0] + (cViolet[0] - cBlue[0]) * k;
+      g = cBlue[1] + (cViolet[1] - cBlue[1]) * k;
+      b = cBlue[2] + (cViolet[2] - cBlue[2]) * k;
+    }
+    colors[idx * 3] = Math.min(1, r * brightness);
+    colors[idx * 3 + 1] = Math.min(1, g * brightness);
+    colors[idx * 3 + 2] = Math.min(1, b * brightness);
   }
-  return positions;
+
+  // Geographic polygons (lon, lat in degrees) for North America & South America
+  const northAmerica = [
+    [-165, 65], [-152, 71], [-135, 69], [-118, 72], [-95, 71], [-80, 63],
+    [-65, 59], [-55, 51], [-63, 45], [-70, 42], [-76, 35], [-81, 25],
+    [-83, 29], [-90, 29], [-97, 26], [-96, 19], [-88, 21], [-84, 11],
+    [-79, 9], [-83, 8], [-92, 14], [-105, 20], [-110, 24], [-115, 31],
+    [-122, 37], [-125, 48], [-135, 57], [-150, 60], [-162, 55],
+  ];
+
+  const southAmerica = [
+    [-78, 9], [-72, 12], [-62, 10], [-50, 1], [-35, -6], [-38, -13],
+    [-40, -22], [-48, -28], [-54, -34], [-62, -40], [-66, -48], [-68, -55],
+    [-73, -53], [-75, -44], [-72, -33], [-71, -18], [-81, -5], [-79, 2],
+  ];
+
+  function pointInPoly(lon, lat, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1];
+      const xj = poly[j][0], yj = poly[j][1];
+      const intersect =
+        yi > lat !== yj > lat &&
+        lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function lonLatToSphere(lonDeg, latDeg, centerLonDeg = -82) {
+    const lon = ((lonDeg - centerLonDeg) * Math.PI) / 180;
+    const lat = (latDeg * Math.PI) / 180;
+    // Slight forward tilt (~16 deg) to showcase North & South America clearly
+    const tilt = 0.28;
+    const x = R * Math.cos(lat) * Math.sin(lon);
+    const y0 = R * Math.sin(lat);
+    const z0 = R * Math.cos(lat) * Math.cos(lon);
+    const y = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+    const z = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+    return { x, y, z };
+  }
+
+  const coastCount = Math.floor(count * 0.24);
+  const continentCount = Math.floor(count * 0.56);
+  const rimCount = Math.floor(count * 0.80);
+  const orbitCount = Math.floor(count * 0.94);
+
+  let idx = 0;
+
+  // 1. Dense coastal outlines of North & South America
+  const allPolys = [northAmerica, southAmerica];
+  for (; idx < coastCount; idx++) {
+    const poly = idx % 2 === 0 ? northAmerica : southAmerica;
+    const seg = Math.floor(rand() * poly.length);
+    const a = poly[seg];
+    const b = poly[(seg + 1) % poly.length];
+    const t = rand();
+    const lon = a[0] + (b[0] - a[0]) * t + (rand() - 0.5) * 1.4;
+    const lat = a[1] + (b[1] - a[1]) * t + (rand() - 0.5) * 1.4;
+
+    const p = lonLatToSphere(lon, lat);
+    const leftShadow = Math.max(0.12, Math.min(1.0, (p.x / R + 0.82) * 0.72));
+    positions[idx * 3] = cx + p.x;
+    positions[idx * 3 + 1] = cy + p.y;
+    positions[idx * 3 + 2] = p.z;
+    assignColor(idx, p.y / R, 1.15 * leftShadow);
+  }
+
+  // 2. Interior continental stipple + faint spherical network
+  while (idx < continentCount) {
+    const lon = -168 + rand() * 138;
+    const lat = -58 + rand() * 132;
+    const inside = pointInPoly(lon, lat, northAmerica) || pointInPoly(lon, lat, southAmerica);
+    const onGrid =
+      Math.abs(lon % 15) < 0.55 || Math.abs(lat % 15) < 0.55;
+
+    if (!inside && !(onGrid && rand() < 0.35)) continue;
+
+    const p = lonLatToSphere(lon, lat);
+    if (p.z < -0.2) continue;
+
+    // Left side fades gradually into darkness
+    const lightFade = Math.max(0.08, Math.min(1.0, (p.x / R + 0.68) * 0.78));
+    if (lightFade < 0.25 && rand() < 0.55) continue;
+
+    positions[idx * 3] = cx + p.x;
+    positions[idx * 3 + 1] = cy + p.y;
+    positions[idx * 3 + 2] = p.z;
+    assignColor(idx, p.y / R, 0.95 * lightFade);
+    idx++;
+  }
+
+  // 3. Illuminated electric-blue atmospheric right edge (crescent limb)
+  for (; idx < rimCount; idx++) {
+    const angle = (rand() - 0.5) * Math.PI * 1.18; // Right-facing limb
+    const thickness = Math.pow(rand(), 2.5) * 0.14;
+    const r = R + thickness;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    const z = (rand() - 0.5) * 0.32;
+
+    positions[idx * 3] = cx + x;
+    positions[idx * 3 + 1] = cy + y;
+    positions[idx * 3 + 2] = z;
+    assignColor(idx, y / R, 1.32);
+  }
+
+  // 4. 4 thin elliptical orbital trails wrapping around the globe at different angles
+  const orbits = [
+    { rx: R * 1.24, rz: R * 0.42, tiltZ: -0.34, yOff: 0.42 },
+    { rx: R * 1.30, rz: R * 0.48, tiltZ: -0.20, yOff: -0.08 },
+    { rx: R * 1.20, rz: R * 0.38, tiltZ: -0.42, yOff: -0.58 },
+    { rx: R * 1.14, rz: R * 0.32, tiltZ: 0.18, yOff: 0.15 },
+  ];
+  for (; idx < orbitCount; idx++) {
+    const orb = orbits[idx % orbits.length];
+    const t = rand() * Math.PI * 2;
+    const lx = Math.cos(t) * orb.rx;
+    const lz = Math.sin(t) * orb.rz;
+
+    const cz = Math.cos(orb.tiltZ), sz = Math.sin(orb.tiltZ);
+    const rx = lx * cz;
+    const ry = lx * sz + orb.yOff;
+
+    positions[idx * 3] = cx + rx + (rand() - 0.5) * 0.012;
+    positions[idx * 3 + 1] = cy + ry + (rand() - 0.5) * 0.012;
+    positions[idx * 3 + 2] = lz + (rand() - 0.5) * 0.012;
+    assignColor(idx, ry / R, 1.15);
+  }
+
+  // 5. Subtle floating particles outside Earth's silhouette for depth
+  for (; idx < count; idx++) {
+    positions[idx * 3] = (rand() - 0.5) * 8.4;
+    positions[idx * 3 + 1] = (rand() - 0.5) * 5.0;
+    positions[idx * 3 + 2] = -1.4 - rand() * 1.8;
+    assignColor(idx, (rand() - 0.5) * 2, 0.55);
+  }
+
+  return { positions, colors };
 }
 
 /**
@@ -498,7 +765,22 @@ export function generateHelixPositions(count = PARTICLE_COUNT) {
 }
 
 /**
- * 5: Crisp Geometric Rectangular Frame for Contacts section
+ * 5: Wide dispersed ambient particle field for Selected Works (ennisz.com style)
+ */
+export function generateWorksCloudPositions(count = PARTICLE_COUNT) {
+  const positions = new Float32Array(count * 3);
+  const rand = seededRandom(8821);
+
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (rand() - 0.5) * 9.2;
+    positions[i * 3 + 1] = (rand() - 0.5) * 5.6;
+    positions[i * 3 + 2] = (rand() - 0.5) * 3.4 - 0.6;
+  }
+  return positions;
+}
+
+/**
+ * 6: Crisp Geometric Rectangular Frame for Contacts section
  */
 export function generateFramePositions(count = PARTICLE_COUNT) {
   const positions = new Float32Array(count * 3);

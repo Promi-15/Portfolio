@@ -22,8 +22,8 @@ export const SITE_CONFIG = {
 
 export const PROJECTS = [
   {
-    id: "greetings-and-festives",
-    title: "Greetings & Festives",
+    id: "greetings-and-festivals",
+    title: "Greetings & Festivals",
     year: "2026",
     agency: "SJI Digital (Internship & Agency)",
     tagline:
@@ -146,35 +146,8 @@ export const PROJECTS = [
     palette: ["#f0f2f0", "#379777", "#f4ce15"],
   },
   {
-    id: "reels",
-    title: "Reels",
-    year: "2026",
-    agency: "SJI Digital (Internship & Agency)",
-    tagline: "Dynamic motion graphics reels crafted for social & brand storytelling.",
-    overview:
-      "Produced fast-paced, rhythmic motion graphics reels combining kinetic typography, smooth transitions, and brand-aligned pacing to boost audience retention across social channels.",
-    collaboration:
-      "Handled end-to-end storyboarding, visual asset preparation, keyframe animation, and final audio-synced video exports.",
-    stack: [
-      "After Effects",
-      "Premiere Pro",
-      "Motion Graphics",
-      "Kinetic Typography",
-      "Brand Pacing",
-    ],
-    liveUrl: "https://www.linkedin.com/",
-    mediaType: "video",
-    mediaUrl: "assets/projects/reels/soumik-reel.mp4",
-    videos: [
-      { title: "Soumik Sarkar — Q4 Reel", url: "assets/projects/reels/soumik-reel.mp4" },
-      { title: "Tamzida Azad — Q4 Reel", url: "assets/projects/reels/tamzida-reel.mp4" },
-      { title: "Md. Arafat Hossain — Q4 Reel", url: "assets/projects/reels/arafat-reel.mp4" },
-    ],
-    palette: ["#379777", "#8b8f8c", "#f0f2f0"],
-  },
-  {
     id: "carousels",
-    title: "Carousels",
+    title: "Carousel",
     year: "2026",
     agency: "SJI Digital (Internship & Agency)",
     tagline: "Multi-slide LinkedIn carousels built for clarity, retention, and authority.",
@@ -271,5 +244,64 @@ export const PROJECTS = [
       },
     ],
     palette: ["#f4ce15", "#f0f2f0", "#8b8f8c"],
+  },
+  {
+    id: "website-landing-page",
+    title: "Website Landing Page",
+    year: "2026",
+    agency: "Corporate & Personal UI/UX",
+    tagline: "Conversion-focused web interfaces, interactive landing pages, and responsive design systems.",
+    overview:
+      "UI/UX concepts and production-ready landing page designs balancing visual hierarchy, smooth micro-interactions, and accessible typography for both corporate brands and personal creative projects.",
+    collaboration:
+      "Designed wireframes, interactive prototypes, and responsive component libraries ready for frontend engineering.",
+    stack: ["Figma", "UI/UX Design", "Design Systems", "Prototyping", "Responsive Grid"],
+    liveUrl: "https://www.linkedin.com/",
+    mediaType: "shader",
+    mediaUrl: null,
+    palette: ["#f0f2f0", "#379777", "#8b8f8c"],
+  },
+  {
+    id: "graphic-design",
+    title: "Graphic Design",
+    year: "2026",
+    agency: "Corporate & Personal Visuals",
+    tagline: "Brand identities, editorial posters, social creatives, and typographic compositions.",
+    overview:
+      "A curated selection of corporate brand collateral and personal graphic design explorations—spanning poster art, social media campaigns, and visual identity systems.",
+    collaboration:
+      "Executed end-to-end visual direction, layout composition, and print/digital asset production.",
+    stack: ["Adobe Photoshop", "Adobe Illustrator", "Typography", "Brand Identity", "Print & Digital"],
+    liveUrl: "https://www.linkedin.com/",
+    mediaType: "shader",
+    mediaUrl: null,
+    palette: ["#f4ce15", "#379777", "#f0f2f0"],
+  },
+  {
+    id: "reels",
+    title: "Reel",
+    year: "2026",
+    agency: "SJI Digital (Internship & Agency)",
+    tagline: "Dynamic motion graphics reels crafted for social & brand storytelling.",
+    overview:
+      "Produced fast-paced, rhythmic motion graphics reels combining kinetic typography, smooth transitions, and brand-aligned pacing to boost audience retention across social channels.",
+    collaboration:
+      "Handled end-to-end storyboarding, visual asset preparation, keyframe animation, and final audio-synced video exports.",
+    stack: [
+      "After Effects",
+      "Premiere Pro",
+      "Motion Graphics",
+      "Kinetic Typography",
+      "Brand Pacing",
+    ],
+    liveUrl: "https://www.linkedin.com/",
+    mediaType: "video",
+    mediaUrl: "assets/projects/reels/soumik-reel.mp4",
+    videos: [
+      { title: "Soumik Sarkar — Q4 Reel", url: "assets/projects/reels/soumik-reel.mp4" },
+      { title: "Tamzida Azad — Q4 Reel", url: "assets/projects/reels/tamzida-reel.mp4" },
+      { title: "Md. Arafat Hossain — Q4 Reel", url: "assets/projects/reels/arafat-reel.mp4" },
+    ],
+    palette: ["#379777", "#8b8f8c", "#f0f2f0"],
   },
 ];

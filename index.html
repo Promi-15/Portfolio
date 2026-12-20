@@ -28,33 +28,24 @@
     <div class="noise-layer" aria-hidden="true"></div>
     <div class="custom-cursor" aria-hidden="true"></div>
 
+    <!-- Pure Black Backdrop for "Available for Work" Earth Section -->
+    <div class="world__backdrop" aria-hidden="true"></div>
+
     <!-- Fixed 3D Female Figure & Morphing Particle Canvas -->
     <div id="particle-scene" class="particle-scene" aria-hidden="true"></div>
 
-    <!-- Fixed Spinning SVG Ring for "Working Globally" Chapter -->
-    <div class="world__ring-stage" aria-hidden="true">
-      <svg class="world__svg" viewBox="0 0 400 400">
-        <defs>
-          <path
-            id="topArc"
-            d="M 45, 200 A 155,155 0 1,1 355,200"
-          />
-          <path
-            id="bottomArc"
-            d="M 355, 200 A 155,155 0 1,1 45,200"
-          />
-        </defs>
-        <text>
-          <textPath href="#topArc" startOffset="50%" text-anchor="middle">
-            WORKING GLOBALLY
-          </textPath>
-        </text>
-        <text>
-          <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">
-            AVAILABLE EVERYWHERE
-          </textPath>
-        </text>
-      </svg>
+    <!-- Fixed "Available for Work" Left-Side Lockup -->
+    <div class="world__copy-stage" aria-hidden="true">
+      <div class="world__copy">
+        <span class="world__line-top">Available</span>
+        <span class="world__line-bottom">
+          <span class="world__for">for</span> <span class="world__work">Work</span>
+        </span>
+        <div class="world__accent-line">
+          <span class="world__dot"></span>
+          <span class="world__beam"></span>
+        </div>
+      </div>
     </div>
 
     <!-- Fixed Location Label -->
@@ -65,17 +56,6 @@
     <!-- Fixed "How I Work" Copy -->
     <div class="how-i-work__copy">
       <p id="how-i-work-copy" class="t-30"></p>
-    </div>
-
-    <!-- Pinned Horizontal Marquee Stage -->
-    <div id="playground-stage" class="playground__stage">
-      <span class="playground__kicker t-16 muted uppercase">Some Selected Works</span>
-      <div id="playground-track" class="playground__track">
-        <!-- Project cards injected by js/main.js -->
-        <div class="playground__closing">
-          <p id="closing-line" class="t-30"></p>
-        </div>
-      </div>
     </div>
 
     <!-- Main Scroll Content -->
@@ -110,8 +90,16 @@
       <!-- 5. How I Work -->
       <section class="section how-i-work" aria-label="How I work"></section>
 
-      <!-- 6. Playground / Selected Works -->
-      <section id="playground" class="section playground" aria-label="Selected works"></section>
+      <!-- 6. Playground / Selected Works (Stacked Row & Column Grid) -->
+      <section id="playground" class="section playground" aria-label="Selected works">
+        <div class="playground__header">
+          <span class="t-16 muted uppercase">Some Selected Works</span>
+          <p id="closing-line" class="t-20 muted"></p>
+        </div>
+        <div id="works-grid" class="works-grid">
+          <!-- Stacked category cards with Corporate & Personal pills injected by js/main.js -->
+        </div>
+      </section>
 
       <!-- 7. Contacts -->
       <section class="section contacts">

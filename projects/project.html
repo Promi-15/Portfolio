@@ -66,13 +66,16 @@
 
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
+      const activeType = params.get("type");
       const proj = PROJECTS.find((p) => p.id === id) || PROJECTS[0];
 
       document.title = `${proj.title} | ${SITE_CONFIG.name}`;
       document.getElementById("project-title").textContent = proj.title;
       document.getElementById("project-year").textContent = proj.year;
       document.getElementById("project-tagline").textContent = proj.tagline;
-      document.getElementById("project-agency").textContent = `In collaboration with ${proj.agency}`;
+      document.getElementById("project-agency").textContent = activeType
+        ? `${activeType.toUpperCase()} — ${proj.agency}`
+        : `In collaboration with ${proj.agency}`;
       document.getElementById("project-overview").textContent = proj.overview;
       document.getElementById("project-collaboration").textContent = proj.collaboration;
       document.getElementById("project-live").href = proj.liveUrl;
@@ -89,7 +92,49 @@
 
       const caseStudy = document.querySelector(".case-study");
 
-      // Render categorized subgroups:
+      // Corporate vs Personal pill switcher inside each project category
+      let currentType = activeType === "personal" ? "personal" : "corporate";
+
+      const typeBar = document.createElement("div");
+      typeBar.className = "case-study__type-bar";
+
+      const corporateBtn = document.createElement("button");
+      corporateBtn.className = "work-pill";
+      corporateBtn.textContent = "Corporate";
+
+      const personalBtn = document.createElement("button");
+      personalBtn.className = "work-pill";
+      personalBtn.textContent = "Personal";
+
+      typeBar.append(corporateBtn, personalBtn);
+      caseStudy.appendChild(typeBar);
+
+      const corporateView = document.createElement("div");
+      corporateView.style.display = "flex";
+      corporateView.style.flexDirection = "column";
+      corporateView.style.gap = "28px";
+
+      const personalView = document.createElement("div");
+      personalView.className = "case-study__empty";
+      personalView.innerHTML = `
+        <p class="t-20 muted">Personal projects will be added here soon.</p>
+      `;
+
+      caseStudy.append(corporateView, personalView);
+
+      function setTypeView(nextType) {
+        currentType = nextType;
+        corporateBtn.classList.toggle("is-active", currentType === "corporate");
+        personalBtn.classList.toggle("is-active", currentType === "personal");
+        corporateView.style.display = currentType === "corporate" ? "flex" : "none";
+        personalView.style.display = currentType === "personal" ? "block" : "none";
+      }
+
+      corporateBtn.addEventListener("click", () => setTypeView("corporate"));
+      personalBtn.addEventListener("click", () => setTypeView("personal"));
+      setTypeView(currentType);
+
+      // Render categorized subgroups into Corporate view:
       // - For "carousels": interactive arrow-controlled slide viewer matching reference UI
       // - For "greetings-and-festives": filterable grouped image grid
       if (proj.subgroups && proj.subgroups.length > 0 && proj.id === "carousels") {
@@ -188,7 +233,7 @@
           decksWrap.appendChild(card);
         });
 
-        caseStudy.appendChild(decksWrap);
+        corporateView.appendChild(decksWrap);
       } else if (proj.subgroups && proj.subgroups.length > 0) {
         const filterBar = document.createElement("div");
         filterBar.style.display = "flex";
@@ -257,8 +302,8 @@
           filterBar.appendChild(btn);
         });
 
-        caseStudy.appendChild(filterBar);
-        caseStudy.appendChild(galleryWrap);
+        corporateView.appendChild(filterBar);
+        corporateView.appendChild(galleryWrap);
         renderSubgroups("All");
       }
 
@@ -291,7 +336,7 @@
           videoGrid.appendChild(card);
         });
 
-        caseStudy.appendChild(videoGrid);
+        corporateView.appendChild(videoGrid);
       }
       new ParticleScene(document.getElementById("particle-scene"));
       initCustomCursor();

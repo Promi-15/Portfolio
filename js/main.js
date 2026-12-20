@@ -15,6 +15,10 @@ import {
   initMonogramHover,
 } from "./effects.js";
 
+if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+
 function clamp01(val) {
   return Math.max(0, Math.min(1, val));
 }
@@ -38,23 +42,25 @@ function hydrateTemplate() {
   document.getElementById("contact-linkedin").href = SITE_CONFIG.linkedinUrl;
   document.getElementById("footer-copyright").textContent = SITE_CONFIG.copyright;
 
-  // Render Selected Works cards
-  const track = document.getElementById("playground-track");
-  const closingEl = track.querySelector(".playground__closing");
+  // Render Stacked Row & Column Selected Works Grid with Corporate & Personal Pills
+  const grid = document.getElementById("works-grid");
+  if (!grid) return;
 
   PROJECTS.forEach((proj, idx) => {
-    const card = document.createElement("a");
-    card.href = `projects/project.html?id=${encodeURIComponent(proj.id)}`;
+    const card = document.createElement("article");
     card.className = "project-card";
+    const baseHref = `projects/project.html?id=${encodeURIComponent(proj.id)}`;
     card.innerHTML = `
       <div class="project-card__glow"></div>
-      <div class="project-card__media" data-tile-index="${idx}"></div>
-      <div class="project-card__meta">
-        <span class="t-30">${proj.title}</span>
-        <span class="t-20 muted">${proj.year}</span>
-      </div>
+      <a href="${baseHref}" class="project-card__link">
+        <div class="project-card__media" data-tile-index="${idx}"></div>
+        <div class="project-card__meta">
+          <span class="project-card__title">${proj.title}</span>
+          <span class="t-16 muted">${proj.year}</span>
+        </div>
+      </a>
     `;
-    track.insertBefore(card, closingEl);
+    grid.appendChild(card);
 
     const mediaBox = card.querySelector(".project-card__media");
     mountWebGLTile(mediaBox, proj, (idx + 1) * 3.7);
@@ -65,20 +71,32 @@ function initScrollChoreography(particleScene, vaporizeText) {
   const root = document.documentElement;
   const statementSection = document.getElementById("statement");
   const playgroundSection = document.getElementById("playground");
-  const playgroundStage = document.getElementById("playground-stage");
-  const track = document.getElementById("playground-track");
+  const contactsSection = document.querySelector(".contacts");
 
   function updateScroll() {
     const scrollY = window.scrollY;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const p = clamp01(scrollY / maxScroll);
 
-    // Chapter morph progress (calibrated for 400svh Statement so text animations are slow & unhurried)
+    // Chapter morph progress
     const mix01 = smoothRange(p, 0.01, 0.08);  // Hero -> Statement 3/4 right-shifted pose
-    const mix12 = smoothRange(p, 0.38, 0.46);  // Statement -> Sliced 3D Globe
-    const mix23 = smoothRange(p, 0.48, 0.56);  // Globe -> Location
-    const mix34 = smoothRange(p, 0.58, 0.67);  // Location -> Helix
-    const mix45 = smoothRange(p, 0.87, 0.96);  // Helix -> Contact Frame
+    const mix12 = smoothRange(p, 0.42, 0.50);  // Statement -> Sliced 3D Globe
+    const mix23 = smoothRange(p, 0.52, 0.60);  // Globe -> Bangladesh Map
+    const mix34 = smoothRange(p, 0.62, 0.71);  // Bangladesh Map -> How I Work stream
+
+    // Selected Works: particles disperse widely across the background when #playground enters
+    let worksMix = 0;
+    if (playgroundSection) {
+      const pRect = playgroundSection.getBoundingClientRect();
+      worksMix = smoothRange(window.innerHeight - pRect.top, window.innerHeight * 0.15, window.innerHeight * 0.75);
+    }
+
+    // Contacts: particles gather into the rectangular frame when .contacts enters
+    let mix45 = 0;
+    if (contactsSection) {
+      const cRect = contactsSection.getBoundingClientRect();
+      mix45 = smoothRange(window.innerHeight - cRect.top, window.innerHeight * 0.15, window.innerHeight * 0.78);
+    }
 
     // Drive Scroll-Triggered VaporizeTextCycle across Statement section
     if (vaporizeText && statementSection) {
@@ -88,31 +106,14 @@ function initScrollChoreography(particleScene, vaporizeText) {
       vaporizeText.setProgress(sLocal);
     }
 
-    // Playground (Selected Works) stage visibility
-    const worksIn = smoothRange(p, 0.69, 0.74);
-    const contactIn = smoothRange(p, 0.87, 0.95);
-
     root.style.setProperty("--portrait-morph", mix01.toFixed(4));
     root.style.setProperty("--globe-ready", mix12.toFixed(4));
     root.style.setProperty("--italy-ready", mix23.toFixed(4));
     root.style.setProperty("--work-ready", mix34.toFixed(4));
-    root.style.setProperty("--works-ready", worksIn.toFixed(4));
-    root.style.setProperty("--contact-ready", contactIn.toFixed(4));
+    root.style.setProperty("--works-ready", worksMix.toFixed(4));
+    root.style.setProperty("--contact-ready", mix45.toFixed(4));
 
-    particleScene.setScrollMixes({ mix01, mix12, mix23, mix34, mix45 });
-
-    // Horizontal scroll-linked marquee inside Playground
-    if (playgroundSection && track) {
-      const rect = playgroundSection.getBoundingClientRect();
-      const total = Math.max(1, playgroundSection.offsetHeight - window.innerHeight);
-      const localP = clamp01(-rect.top / total);
-
-      const maxTranslate = Math.max(0, track.scrollWidth - window.innerWidth + window.innerWidth * 0.1);
-      track.style.transform = `translate3d(${-localP * maxTranslate}px, 0, 0)`;
-
-      const isInteractive = worksIn > 0.35 && contactIn < 0.5;
-      playgroundStage.classList.toggle("is-interactive", isInteractive);
-    }
+    particleScene.setScrollMixes({ mix01, mix12, mix23, mix34, worksMix, mix45 });
   }
 
   // Smooth scrolling via Lenis
@@ -132,9 +133,10 @@ function initScrollChoreography(particleScene, vaporizeText) {
 
   window.addEventListener("resize", updateScroll);
   updateScroll();
+  return lenis;
 }
 
-function runPreloader() {
+function runPreloader(lenis) {
   const body = document.body;
   const heroSplit = document.querySelectorAll(".hero .blur-anim");
   const params = new URLSearchParams(window.location.search);
@@ -148,7 +150,7 @@ function runPreloader() {
     body.setAttribute("data-preloading", "false");
     heroSplit.forEach((el) => el.classList.add("is-revealed"));
 
-    // Clean URL so normal browser reload still plays the intro
+    // Clean URL so normal browser reload still plays the intro from Hero
     const cleanUrl = window.location.pathname + window.location.hash;
     window.history.replaceState(null, "", cleanUrl);
 
@@ -156,14 +158,23 @@ function runPreloader() {
       const target = document.getElementById("playground");
       if (target) {
         requestAnimationFrame(() => {
-          window.scrollTo(0, target.offsetTop + window.innerHeight * 0.4);
+          window.scrollTo(0, target.offsetTop);
         });
       }
     }
     return;
   }
 
+  // Normal load / reload: always reset to top (Hero section)
+  if (window.location.hash) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+  window.scrollTo(0, 0);
+  if (lenis) lenis.scrollTo(0, { immediate: true });
+
   runGalaxyIntro(() => {
+    window.scrollTo(0, 0);
+    if (lenis) lenis.scrollTo(0, { immediate: true });
     body.setAttribute("data-preloading", "false");
     heroSplit.forEach((el) => el.classList.add("is-revealed"));
   });
@@ -190,6 +201,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ? new ScrollVaporizeText(vaporizeCanvas, statementTexts, measureEl)
     : null;
 
-  initScrollChoreography(particleScene, vaporizeText);
-  runPreloader();
+  const lenis = initScrollChoreography(particleScene, vaporizeText);
+  runPreloader(lenis);
 });

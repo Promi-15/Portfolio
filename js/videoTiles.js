@@ -54,7 +54,12 @@ const TILE_FRAGMENT = `
       vec4 tex = texture2D(uTexture, clamp(uv, 0.001, 0.999));
       gl_FragColor = vec4(tex.rgb, 1.0);
     } else {
-      gl_FragColor = vec4(uColorA * 0.14, 1.0);
+      float wave = sin(uv.x * 5.0 + uTime * 0.6 + uSeed) * cos(uv.y * 4.0 - uTime * 0.5);
+      float gridX = smoothstep(0.985, 1.0, abs(sin(uv.x * 3.14159 * 6.0)));
+      float gridY = smoothstep(0.985, 1.0, abs(sin(uv.y * 3.14159 * 4.0)));
+      vec3 base = vec3(0.095, 0.094, 0.105) + uColorA * (0.09 + 0.06 * wave + uHover * 0.08);
+      base += vec3(0.94, 0.95, 0.94) * (gridX + gridY) * 0.05;
+      gl_FragColor = vec4(base, 1.0);
     }
   }
 `;

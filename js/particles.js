@@ -12,10 +12,12 @@ import * as THREE from "https://esm.sh/three@0.170.0";
 import {
   PARTICLE_COUNT,
   sampleFemalePortraitFromImage,
+  sampleEarthGlobeFromImage,
   sampleBangladeshMapFromImage,
   generateGlobePositions,
   generateLocationPositions,
   generateHelixPositions,
+  generateWorksCloudPositions,
   generateFramePositions,
 } from "./femaleFigure.js";
 
@@ -27,18 +29,23 @@ const VERTEX_SHADER = `
   uniform float uStatementT;   // 0.0 (Hero) -> 1.0 (Statement 3/4 right-shifted)
   uniform float uMix12;        // Statement -> Sliced 3D Globe
   uniform float uMix23;        // Globe -> Location
-  uniform float uMix34;        // Location -> Helix
-  uniform float uMix45;        // Helix -> Frame
+  uniform float uMix34;        // Location -> How I Work
+  uniform float uWorksMix;     // How I Work -> Wide Dispersed Works Cloud
+  uniform float uMix45;        // Works Cloud -> Contact Frame
 
   attribute vec3 aTarget2;
+  attribute vec3 aGlobeColor;
   attribute vec3 aTarget3;
   attribute vec3 aTarget4;
+  attribute vec3 aTargetWorks;
   attribute vec3 aTarget5;
   attribute float aRandom;
   attribute float aBrightness;
 
   varying float vAlpha;
   varying float vBrightness;
+  varying vec3 vGlobeColor;
+  varying float vGlobeMix;
 
   vec3 rotateXY(vec3 p, float yaw, float pitch) {
     float cy = cos(yaw);
@@ -68,41 +75,63 @@ const VERTEX_SHADER = `
     portraitPos.x += sin(uTime * 0.85 + aRandom * 6.2831 + position.y * 2.0) * breathAmp;
     portraitPos.y += cos(uTime * 0.72 + aRandom * 6.2831 + position.x * 2.0) * breathAmp;
 
-    // 2. Statement -> Globe:
-    //    Phase A (0.0 -> 0.42): Open clean horizontal equatorial slice & drift to center
-    //    Phase B (0.38 -> 1.00): Coalesce separated halves into centered 3D Globe
-    float sliceOpenT = smoothstep(0.0, 0.42, uMix12);
-    sliceOpenT = sliceOpenT * sliceOpenT * (3.0 - 2.0 * sliceOpenT);
-    float halfSign = position.y >= 0.28 ? 1.0 : -1.0;
+    // 2. Statement -> Available for Work Earth:
+    //    Particles detach, scatter, and flow smoothly rightward into the glowing Earth
+    float sandDelay = aRandom * 0.24;
+    float gT = smoothstep(sandDelay, 1.0, uMix12);
+    gT = gT * gT * (3.0 - 2.0 * gT);
 
-    vec3 slicedPortrait = portraitPos;
-    slicedPortrait.x = mix(portraitPos.x, portraitPos.x - 1.15 * st, sliceOpenT);
-    slicedPortrait.y += halfSign * sliceOpenT * (1.0 - smoothstep(0.55, 1.0, uMix12)) * 0.58;
+    float sandArc = sin(gT * 3.14159);
+    float driftAngle = aRandom * 6.2831 + position.y * 2.8;
+    vec3 sandDisperse = vec3(
+      0.35 + cos(driftAngle) * (0.4 + aRandom * 0.9),
+      sin(driftAngle * 1.3 + position.x * 2.2) * (0.3 + aRandom * 0.65),
+      sin(aRandom * 12.566) * 0.55
+    ) * sandArc;
 
-    float globeMorphT = smoothstep(0.38, 1.0, uMix12);
-    globeMorphT = globeMorphT * globeMorphT * (3.0 - 2.0 * globeMorphT);
+    // Gentle orbital shimmer on the assembled Earth
+    float earthActive = gT * (1.0 - uMix23);
+    vec3 earthTarget = aTarget2;
+    earthTarget.x += sin(uTime * 0.45 + aRandom * 6.2831) * 0.004 * earthActive;
+    earthTarget.y += cos(uTime * 0.4 + aRandom * 6.2831) * 0.004 * earthActive;
 
-    vec3 pos = mix(slicedPortrait, aTarget2, globeMorphT);
+    vec3 pos = mix(portraitPos, earthTarget, gT) + sandDisperse * (1.0 - uMix23);
     pos = mix(pos, aTarget3, uMix23);
     pos = mix(pos, aTarget4, uMix34);
+
+    // Selected Works: particles disperse widely across the entire background
+    float wT = uWorksMix * uWorksMix * (3.0 - 2.0 * uWorksMix);
+    vec3 worksPos = aTargetWorks;
+    worksPos.x += sin(uTime * 0.32 + aRandom * 6.2831) * 0.14 * wT;
+    worksPos.y += cos(uTime * 0.28 + aRandom * 6.2831) * 0.12 * wT;
+    worksPos.z += sin(uTime * 0.24 + aRandom * 3.1415) * 0.08 * wT;
+    worksPos.x += uMouseParallax.x * 0.12 * wT;
+    worksPos.y += uMouseParallax.y * 0.08 * wT;
+
+    pos = mix(pos, worksPos, wT);
     pos = mix(pos, aTarget5, uMix45);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = 1.0 + aRandom * 0.42 + aBrightness * 0.38;
+    float baseSize = 1.0 + aRandom * 0.42 + aBrightness * 0.38 + wT * 0.25 * (1.0 - uMix45);
     gl_PointSize = baseSize * uPixelRatio * (3.9 / max(1.0, -mvPosition.z));
 
-    float portraitBright = mix(aBrightness, 0.70, uMix12);
+    float portraitBright = mix(aBrightness, 0.78, uMix12);
     float shimmer = 0.94 + 0.06 * sin(uTime * 1.3 + aRandom * 10.0);
     vBrightness = portraitBright;
-    vAlpha = (0.24 + portraitBright * 0.56) * shimmer;
+    vGlobeColor = aGlobeColor;
+    vGlobeMix = gT * (1.0 - smoothstep(0.0, 0.75, uMix23));
+    float worksFade = 1.0 - wT * (1.0 - uMix45) * 0.32;
+    vAlpha = (0.24 + portraitBright * 0.56) * shimmer * worksFade;
   }
 `;
 
 const FRAGMENT_SHADER = `
   varying float vAlpha;
   varying float vBrightness;
+  varying vec3 vGlobeColor;
+  varying float vGlobeMix;
 
   void main() {
     vec2 center = gl_PointCoord - vec2(0.5);
@@ -113,7 +142,8 @@ const FRAGMENT_SHADER = `
 
     vec3 softGray = vec3(0.55, 0.56, 0.56);
     vec3 softWhite = vec3(0.92, 0.93, 0.92);
-    vec3 col = mix(softGray, softWhite, vBrightness);
+    vec3 monoCol = mix(softGray, softWhite, vBrightness);
+    vec3 col = mix(monoCol, vGlobeColor, vGlobeMix);
 
     gl_FragColor = vec4(col, strength * vAlpha);
   }
@@ -131,8 +161,9 @@ export class ParticleScene {
       mix01: 0, // Used as uStatementT (Hero -> 3/4 Statement pose)
       mix12: 0, // Statement -> Globe
       mix23: 0, // Globe -> Location
-      mix34: 0, // Location -> Helix
-      mix45: 0, // Helix -> Frame
+      mix34: 0, // Location -> How I Work
+      worksMix: 0, // How I Work -> Wide Dispersed Works Cloud
+      mix45: 0, // Works Cloud -> Contact Frame
     };
 
     this.init();
@@ -160,9 +191,10 @@ export class ParticleScene {
 
     this.geometry = new THREE.BufferGeometry();
     const pos0 = new Float32Array(PARTICLE_COUNT * 3);
-    const pos2 = generateGlobePositions(PARTICLE_COUNT);
+    const globeData = generateGlobePositions(PARTICLE_COUNT);
     const pos3 = generateLocationPositions(PARTICLE_COUNT);
     const pos4 = generateHelixPositions(PARTICLE_COUNT);
+    const posWorks = generateWorksCloudPositions(PARTICLE_COUNT);
     const pos5 = generateFramePositions(PARTICLE_COUNT);
 
     const randoms = new Float32Array(PARTICLE_COUNT);
@@ -173,9 +205,11 @@ export class ParticleScene {
     }
 
     this.geometry.setAttribute("position", new THREE.BufferAttribute(pos0, 3));
-    this.geometry.setAttribute("aTarget2", new THREE.BufferAttribute(pos2, 3));
+    this.geometry.setAttribute("aTarget2", new THREE.BufferAttribute(globeData.positions, 3));
+    this.geometry.setAttribute("aGlobeColor", new THREE.BufferAttribute(globeData.colors, 3));
     this.geometry.setAttribute("aTarget3", new THREE.BufferAttribute(pos3, 3));
     this.geometry.setAttribute("aTarget4", new THREE.BufferAttribute(pos4, 3));
+    this.geometry.setAttribute("aTargetWorks", new THREE.BufferAttribute(posWorks, 3));
     this.geometry.setAttribute("aTarget5", new THREE.BufferAttribute(pos5, 3));
     this.geometry.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 1));
     this.geometry.setAttribute("aBrightness", new THREE.BufferAttribute(brightness, 1));
@@ -194,6 +228,7 @@ export class ParticleScene {
         uMix12: { value: 0 },
         uMix23: { value: 0 },
         uMix34: { value: 0 },
+        uWorksMix: { value: 0 },
         uMix45: { value: 0 },
       },
     });
@@ -203,23 +238,29 @@ export class ParticleScene {
   }
 
   async loadPortraitParticles() {
-    const [{ positions, brightness }, bdMapPositions] = await Promise.all([
+    const [{ positions, brightness }, earthData, bdMapPositions] = await Promise.all([
       sampleFemalePortraitFromImage(PARTICLE_COUNT),
+      sampleEarthGlobeFromImage(PARTICLE_COUNT),
       sampleBangladeshMapFromImage(PARTICLE_COUNT),
     ]);
     this.geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     this.geometry.setAttribute("aBrightness", new THREE.BufferAttribute(brightness, 1));
+    this.geometry.setAttribute("aTarget2", new THREE.BufferAttribute(earthData.positions, 3));
+    this.geometry.setAttribute("aGlobeColor", new THREE.BufferAttribute(earthData.colors, 3));
     this.geometry.setAttribute("aTarget3", new THREE.BufferAttribute(bdMapPositions, 3));
     this.geometry.attributes.position.needsUpdate = true;
     this.geometry.attributes.aBrightness.needsUpdate = true;
+    this.geometry.attributes.aTarget2.needsUpdate = true;
+    this.geometry.attributes.aGlobeColor.needsUpdate = true;
     this.geometry.attributes.aTarget3.needsUpdate = true;
   }
 
-  setScrollMixes({ mix01, mix12, mix23, mix34, mix45 }) {
+  setScrollMixes({ mix01, mix12, mix23, mix34, worksMix = 0, mix45 }) {
     this.state.mix01 = mix01;
     this.state.mix12 = mix12;
     this.state.mix23 = mix23;
     this.state.mix34 = mix34;
+    this.state.worksMix = worksMix;
     this.state.mix45 = mix45;
   }
 
@@ -264,11 +305,11 @@ export class ParticleScene {
     u.uMix12.value += (this.state.mix12 - u.uMix12.value) * 0.08;
     u.uMix23.value += (this.state.mix23 - u.uMix23.value) * 0.08;
     u.uMix34.value += (this.state.mix34 - u.uMix34.value) * 0.08;
+    u.uWorksMix.value += (this.state.worksMix - u.uWorksMix.value) * 0.08;
     u.uMix45.value += (this.state.mix45 - u.uMix45.value) * 0.08;
 
-    // Rotate globe during Section 3
-    const globeSpin = u.uMix12.value * (1 - u.uMix23.value);
-    this.points.rotation.y = globeSpin * elapsed * 0.22;
+    // Keep Earth centered on the right side (no full-scene offset spin)
+    this.points.rotation.y = 0;
     this.points.rotation.x = 0;
 
     this.renderer.render(this.scene, this.camera);
