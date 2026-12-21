@@ -159,7 +159,8 @@ const VERTEX_SHADER = `
     vBulbColor = aBulbColor;
     vBulbMix = uMix34 * (1.0 - smoothstep(0.0, 0.65, uWorksMix));
     float worksFade = 1.0 - wT * (1.0 - uMix45) * 0.32;
-    vAlpha = (0.24 + portraitBright * 0.56) * shimmer * worksFade;
+    float contactFade = 1.0 - smoothstep(0.0, 0.75, uMix45);
+    vAlpha = (0.24 + portraitBright * 0.56) * shimmer * worksFade * contactFade;
   }
 `;
 

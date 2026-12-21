@@ -780,7 +780,7 @@ main.content {
   width: 100vw;
   margin-left: calc(50% - 50vw);
   min-height: calc(100svh - 68px);
-  background: #090a0c;
+  background: transparent;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1047,7 +1047,7 @@ main.content {
 
 .footer {
   width: 100%;
-  background: #090a0c;
+  background: transparent;
   border-top: 1px solid rgba(226, 232, 240, 0.12);
   position: relative;
   z-index: 5;
@@ -1118,7 +1118,8 @@ main.content {
   left: 0;
   padding: 4px 10px;
   border: 1px solid rgba(240, 242, 240, 0.25);
-  background: #090a0c;
+  background: rgba(24, 24, 27, 0.85);
+  backdrop-filter: blur(8px);
   border-radius: 999px;
   font-size: 11px;
   white-space: nowrap;

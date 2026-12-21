@@ -33,9 +33,9 @@ export function initContactWaves(canvas) {
   };
 
   const palettes = [
-    { r: 235, g: 242, b: 255 }, // Cool silver-white
-    { r: 178, g: 210, b: 255 }, // Soft ice-blue
-    { r: 238, g: 212, b: 168 }, // Subtle champagne dust
+    { r: 238, g: 244, b: 255 }, // Cool silver-white
+    { r: 192, g: 218, b: 255 }, // Pale ice-blue
+    { r: 224, g: 234, b: 248 }, // Soft stardust mist
   ];
 
   for (let r = 0; r < RIBBON_COUNT; r++) {
@@ -43,18 +43,20 @@ export function initContactWaves(canvas) {
       const t = i / PARTICLES_PER_RIBBON;
       const colorPick = rand();
       const pal =
-        colorPick < 0.56 ? palettes[0] : colorPick < 0.84 ? palettes[1] : palettes[2];
+        colorPick < 0.58 ? palettes[0] : colorPick < 0.88 ? palettes[1] : palettes[2];
       particles.push({
         ribbon: r,
         t,
         spread: (rand() - 0.5) * 2,
-        spreadBias: Math.pow(rand(), 1.8),
-        size: 0.65 + Math.pow(rand(), 2.2) * 2.1,
-        alpha: 0.18 + rand() * 0.72,
+        spreadBias: Math.pow(rand(), 1.7),
+        disperseAngle: rand() * Math.PI * 2,
+        disperseAmp: 0.4 + rand() * 1.4,
+        size: 0.55 + Math.pow(rand(), 2.3) * 1.85,
+        alpha: 0.16 + rand() * 0.72,
         phase: rand() * Math.PI * 2,
         speed: 0.35 + rand() * 0.55,
         color: pal,
-        sparkle: rand() > 0.91,
+        sparkle: rand() > 0.92,
       });
     }
   }
@@ -196,21 +198,6 @@ export function initContactWaves(canvas) {
 
     ctx.clearRect(0, 0, width, height);
 
-    // Subtle atmospheric bloom behind the center wave
-    const bloom = ctx.createRadialGradient(
-      width * 0.52,
-      height * 0.48,
-      0,
-      width * 0.52,
-      height * 0.48,
-      Math.max(width, height) * 0.58
-    );
-    bloom.addColorStop(0, "rgba(148, 178, 224, 0.075)");
-    bloom.addColorStop(0.45, "rgba(120, 148, 195, 0.025)");
-    bloom.addColorStop(1, "rgba(9, 10, 12, 0)");
-    ctx.fillStyle = bloom;
-    ctx.fillRect(0, 0, width, height);
-
     drawConstellations(time);
 
     ctx.save();
@@ -229,19 +216,26 @@ export function initContactWaves(canvas) {
       ctx.fill();
     }
 
+    // Smooth breathing cycle: sand particles gently disperse outward and gather back into ribbons
+    const gatherWave = 0.5 + 0.5 * Math.sin(time * 0.55);
+    const disperseFactor = Math.pow(1 - gatherWave, 1.4) * 34 * (height / 720);
+
     // Flowing luminous particle wave ribbons
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const driftT = (p.t + time * 0.014 * p.speed) % 1;
-      const x = (driftT * 1.16 - 0.08) * width + mouseX * (14 + p.ribbon * 4);
+      const baseX = (driftT * 1.16 - 0.08) * width + mouseX * (14 + p.ribbon * 4);
       const cy = ribbonCenterY(driftT, p.ribbon, time);
 
-      const bandWidth = (22 + Math.sin(driftT * Math.PI * 3 + p.ribbon) * 14) * (height / 720);
-      const y =
+      const bandWidth = (20 + Math.sin(driftT * Math.PI * 3 + p.ribbon) * 13) * (height / 720);
+      const baseY =
         cy +
-        p.spread * p.spreadBias * bandWidth * 2.2 +
-        Math.sin(time * 1.1 + p.phase) * 4.5 +
+        p.spread * p.spreadBias * bandWidth * 2.1 +
+        Math.sin(time * 1.1 + p.phase) * 4.0 +
         mouseY * (10 + p.ribbon * 3);
+
+      const x = baseX + Math.cos(p.disperseAngle + time * 0.4) * disperseFactor * p.disperseAmp;
+      const y = baseY + Math.sin(p.disperseAngle + time * 0.4) * disperseFactor * p.disperseAmp;
 
       const edgeFade = Math.sin(driftT * Math.PI);
       const twinkle = 0.65 + 0.35 * Math.sin(time * 2.2 + p.phase);
