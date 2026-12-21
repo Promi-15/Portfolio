@@ -216,6 +216,9 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {
         const tmp = document.createElement("textarea");
         tmp.value = SITE_CONFIG.email;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand("copy");

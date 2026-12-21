@@ -963,6 +963,7 @@ main.content {
   position: absolute;
   top: -15px;
   right: -46px;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 5px;
