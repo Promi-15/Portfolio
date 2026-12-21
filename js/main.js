@@ -8,6 +8,7 @@ import { runGalaxyIntro } from "./galaxyIntro.js";
 import { ParticleScene } from "./particles.js";
 import { ScrollVaporizeText } from "./vaporizeText.js";
 import { mountWebGLTile } from "./videoTiles.js";
+import { initContactWaves } from "./contactWaves.js";
 import {
   initCustomCursor,
   initSplitTextReveal,
@@ -37,7 +38,7 @@ function hydrateTemplate() {
 
   const emailEl = document.getElementById("contact-email");
   emailEl.href = `mailto:${SITE_CONFIG.email}`;
-  emailEl.querySelector(".particle-disintegrate__text").textContent = SITE_CONFIG.email;
+  emailEl.textContent = SITE_CONFIG.email;
 
   document.getElementById("contact-linkedin").href = SITE_CONFIG.linkedinUrl;
   document.getElementById("footer-copyright").textContent = SITE_CONFIG.copyright;
@@ -136,7 +137,7 @@ function initScrollChoreography(particleScene, vaporizeText) {
   return lenis;
 }
 
-function runPreloader(lenis) {
+function runPreloader(lenis, particleScene) {
   const body = document.body;
   const heroSplit = document.querySelectorAll(".hero .blur-anim");
   const params = new URLSearchParams(window.location.search);
@@ -203,5 +204,32 @@ document.addEventListener("DOMContentLoaded", () => {
     : null;
 
   const lenis = initScrollChoreography(particleScene, vaporizeText);
-  runPreloader(lenis);
+  initContactWaves(document.getElementById("contacts-wave-canvas"));
+
+  const copyBtn = document.getElementById("copy-email-btn");
+  if (copyBtn) {
+    const label = copyBtn.querySelector(".contacts__copy-label");
+    let copyTimer = null;
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(SITE_CONFIG.email);
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = SITE_CONFIG.email;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      if (label) label.textContent = "Copied!";
+      copyBtn.classList.add("is-copied");
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        if (label) label.textContent = "Copy Email";
+        copyBtn.classList.remove("is-copied");
+      }, 1800);
+    });
+  }
+
+  runPreloader(lenis, particleScene);
 });

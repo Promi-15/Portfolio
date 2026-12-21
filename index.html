@@ -152,40 +152,64 @@
 
       <!-- 7. Contacts -->
       <section class="section contacts">
+        <canvas id="contacts-wave-canvas" class="contacts__canvas" aria-hidden="true"></canvas>
+        <span class="contacts__crosshair contacts__crosshair--tl" aria-hidden="true"></span>
+        <span class="contacts__crosshair contacts__crosshair--tr" aria-hidden="true"></span>
+        <span class="contacts__crosshair contacts__crosshair--bl" aria-hidden="true"></span>
+        <span class="contacts__crosshair contacts__crosshair--br" aria-hidden="true"></span>
+
         <div class="contacts__inner">
-          <span class="t-16 muted uppercase">Get in touch</span>
-          <a id="contact-email" href="mailto:promi03133@gmail.com" class="contacts__email t-85 particle-disintegrate">
-            <span class="particle-disintegrate__text">promi03133@gmail.com</span>
+          <span class="contacts__kicker">GET IN TOUCH</span>
+          <div class="contacts__availability">
+            <span class="contacts__dot" aria-hidden="true"></span>
+            <span>AVAILABLE FOR PROJECTS — 2026</span>
+          </div>
+
+          <a id="contact-email" href="mailto:promi03133@gmail.com" class="contacts__email">
+            promi03133@gmail.com
           </a>
-          <a id="contact-linkedin" href="https://www.linkedin.com/in/jasmin-mustary-a18a9533b/" target="_blank" rel="noopener" class="t-20 muted particle-disintegrate">
-            <span class="particle-disintegrate__text">or reach out on LinkedIn</span>
-          </a>
+
+          <div class="contacts__actions">
+            <a
+              id="contact-linkedin"
+              href="https://www.linkedin.com/in/jasmin-mustary-a18a9533b/"
+              target="_blank"
+              rel="noopener"
+              class="contacts__linkedin-btn"
+            >
+              <span class="contacts__in-badge" aria-hidden="true">in</span>
+              <span>Connect on LinkedIn</span>
+              <span class="contacts__arrow" aria-hidden="true">↗</span>
+            </a>
+            <button id="copy-email-btn" type="button" class="contacts__copy-chip" aria-label="Copy email address">
+              <span class="contacts__copy-label">Copy Email</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+
+          <p class="contacts__caption">Let's build something unique together.</p>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
-      <div class="footer__left">
-        <a href="./" class="monogram" data-hovered="false" aria-label="Home">
-          <span class="monogram__tooltip">hey there!</span>
-          <svg class="monogram__svg" viewBox="0 0 36 36" fill="none">
-            <circle class="monogram__ring" cx="18" cy="18" r="16" />
-            <path
-              class="monogram__swirl"
-              d="M22 11.5V20.5C22 23 20 24.5 17.5 24.5C15.2 24.5 13.8 23.2 13.5 21.2"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span id="footer-copyright" class="t-16 muted uppercase"></span>
+      <div class="footer__inner">
+        <div class="footer__left">
+          <a href="./" class="monogram" data-hovered="false" aria-label="Home">
+            <span class="monogram__tooltip">hey there!</span>
+            <span class="monogram__circle" aria-hidden="true">J</span>
+            <span id="footer-copyright" class="footer__copy">JASMIN MUSTARY PROMI — UI/UX &amp; GRAPHICS DESIGNER © 2026</span>
+          </a>
+        </div>
+
+        <a href="./cookie-policy.html" class="footer__cookie particle-disintegrate">
+          <span class="particle-disintegrate__text">THIS WEBSITE DOESN'T USE COOKIES. WANNA KNOW MORE?</span>
         </a>
       </div>
-
-      <a href="./cookie-policy.html" class="t-16 muted uppercase particle-disintegrate">
-        <span class="particle-disintegrate__text">This website doesn’t use cookies. Wanna know more?</span>
-      </a>
     </footer>
 
     <script type="module" src="./js/main.js"></script>

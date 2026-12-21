@@ -17,7 +17,7 @@ export const SITE_CONFIG = {
   closingLine: "And still working on plenty more.",
   email: "promi03133@gmail.com",
   linkedinUrl: "https://www.linkedin.com/in/jasmin-mustary-a18a9533b/",
-  copyright: "JASMIN MUSTARY PROMI — © 2026 — UI/UX & GRAPHICS DESIGNER",
+  copyright: "JASMIN MUSTARY PROMI — UI/UX & GRAPHICS DESIGNER © 2026",
 };
 
 export const PROJECTS = [
