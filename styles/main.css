@@ -989,6 +989,70 @@ main.content {
    Interactive Carousel Deck Viewer (Matches Reference Card Layout)
    ========================================================================== */
 
+.carousel-decks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.carousel-decks-grid .carousel-viewer__header {
+  padding: 12px 16px;
+  gap: 8px;
+}
+
+.carousel-decks-grid .carousel-viewer__title {
+  font-size: 14px;
+}
+
+.carousel-decks-grid .carousel-viewer__badge {
+  padding: 3px 9px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.carousel-decks-grid .carousel-viewer__stage {
+  padding: 18px 46px;
+  min-height: 280px;
+}
+
+.carousel-decks-grid .carousel-viewer__img {
+  max-height: 320px;
+}
+
+.carousel-decks-grid .carousel-viewer__arrow {
+  width: 32px;
+  height: 32px;
+}
+
+.carousel-decks-grid .carousel-viewer__arrow--prev {
+  left: 10px;
+}
+
+.carousel-decks-grid .carousel-viewer__arrow--next {
+  right: 10px;
+}
+
+.carousel-decks-grid .carousel-viewer__footer {
+  padding: 12px 16px 14px;
+  gap: 10px;
+}
+
+.carousel-decks-grid .carousel-viewer__meta {
+  font-size: 12px;
+}
+
+@media (max-width: 1024px) {
+  .carousel-decks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .carousel-decks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .carousel-viewer {
   background: #141416;
   border: 1px solid rgba(240, 242, 240, 0.12);

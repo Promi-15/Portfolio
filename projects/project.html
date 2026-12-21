@@ -139,9 +139,7 @@
       // - For "greetings-and-festives": filterable grouped image grid
       if (proj.subgroups && proj.subgroups.length > 0 && proj.id === "carousels") {
         const decksWrap = document.createElement("div");
-        decksWrap.style.display = "flex";
-        decksWrap.style.flexDirection = "column";
-        decksWrap.style.gap = "36px";
+        decksWrap.className = "carousel-decks-grid";
 
         proj.subgroups.forEach((deck) => {
           let current = 0;
