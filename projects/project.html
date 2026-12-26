@@ -320,6 +320,8 @@
           label.textContent = v.title;
 
           const video = document.createElement("video");
+          video.crossOrigin = "anonymous";
+          video.preload = "metadata";
           video.src = "../" + encodeURI(v.url);
           video.controls = true;
           video.loop = true;
