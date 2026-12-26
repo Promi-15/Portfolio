@@ -349,6 +349,7 @@ export const PROJECTS = [
     mediaUrl: "assets/projects/ai-videos/khoka.mp4",
     videos: [
       { title: "Khoka", url: "assets/projects/ai-videos/khoka.mp4" },
+      { title: "Chotto Jibon Golpo", url: "assets/projects/ai-videos/chotto-jibon-golpo.mp4" },
     ],
     palette: ["#67e8f9", "#f0f2f0", "#8b5cf6"],
   },
