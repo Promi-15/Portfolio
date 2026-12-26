@@ -333,4 +333,23 @@ export const PROJECTS = [
     embedUrl: "assets/projects/slides/five-dysfunctions/index.html",
     palette: ["#e88a9d", "#f0f2f0", "#420c18"],
   },
+  {
+    id: "ai-video",
+    title: "AI Video",
+    year: "2026",
+    agency: "AI Motion & Storytelling",
+    tagline: "Generative AI video storytelling and visual direction.",
+    overview:
+      "Created AI-assisted video storytelling blending generative visuals, pacing, and sound design to bring original concepts to life.",
+    collaboration:
+      "Concept development, prompt direction, visual editing, and final audio-visual mastering.",
+    stack: ["AI Video Generation", "Video Editing", "Visual Storytelling", "Sound Design"],
+    liveUrl: "https://www.linkedin.com/in/jasmin-mustary-a18a9533b/",
+    mediaType: "video",
+    mediaUrl: "assets/projects/ai-videos/khoka.mp4",
+    videos: [
+      { title: "Khoka", url: "assets/projects/ai-videos/khoka.mp4" },
+    ],
+    palette: ["#67e8f9", "#f0f2f0", "#8b5cf6"],
+  },
 ];

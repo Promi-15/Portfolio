@@ -36,6 +36,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://promi-15.github.io/Portfolio/projects/project.html?id=ai-video</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://promi-15.github.io/Portfolio/cookie-policy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
