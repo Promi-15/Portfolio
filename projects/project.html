@@ -92,47 +92,51 @@
 
       const caseStudy = document.querySelector(".case-study");
 
-      // Corporate vs Personal pill switcher inside each project category
+      // Corporate vs Personal pill switcher (hidden for personal-only categories like AI Video)
       let currentType = activeType === "personal" ? "personal" : "corporate";
-
-      const typeBar = document.createElement("div");
-      typeBar.className = "case-study__type-bar";
-
-      const corporateBtn = document.createElement("button");
-      corporateBtn.className = "work-pill";
-      corporateBtn.textContent = "Corporate";
-
-      const personalBtn = document.createElement("button");
-      personalBtn.className = "work-pill";
-      personalBtn.textContent = "Personal";
-
-      typeBar.append(corporateBtn, personalBtn);
-      caseStudy.appendChild(typeBar);
 
       const corporateView = document.createElement("div");
       corporateView.style.display = "flex";
       corporateView.style.flexDirection = "column";
       corporateView.style.gap = "28px";
 
-      const personalView = document.createElement("div");
-      personalView.className = "case-study__empty";
-      personalView.innerHTML = `
-        <p class="t-20 muted">Personal projects will be added here soon.</p>
-      `;
+      if (!proj.hideTypeTabs) {
+        const typeBar = document.createElement("div");
+        typeBar.className = "case-study__type-bar";
 
-      caseStudy.append(corporateView, personalView);
+        const corporateBtn = document.createElement("button");
+        corporateBtn.className = "work-pill";
+        corporateBtn.textContent = "Corporate";
 
-      function setTypeView(nextType) {
-        currentType = nextType;
-        corporateBtn.classList.toggle("is-active", currentType === "corporate");
-        personalBtn.classList.toggle("is-active", currentType === "personal");
-        corporateView.style.display = currentType === "corporate" ? "flex" : "none";
-        personalView.style.display = currentType === "personal" ? "block" : "none";
+        const personalBtn = document.createElement("button");
+        personalBtn.className = "work-pill";
+        personalBtn.textContent = "Personal";
+
+        typeBar.append(corporateBtn, personalBtn);
+        caseStudy.appendChild(typeBar);
+
+        const personalView = document.createElement("div");
+        personalView.className = "case-study__empty";
+        personalView.innerHTML = `
+          <p class="t-20 muted">Personal projects will be added here soon.</p>
+        `;
+
+        caseStudy.append(corporateView, personalView);
+
+        function setTypeView(nextType) {
+          currentType = nextType;
+          corporateBtn.classList.toggle("is-active", currentType === "corporate");
+          personalBtn.classList.toggle("is-active", currentType === "personal");
+          corporateView.style.display = currentType === "corporate" ? "flex" : "none";
+          personalView.style.display = currentType === "personal" ? "block" : "none";
+        }
+
+        corporateBtn.addEventListener("click", () => setTypeView("corporate"));
+        personalBtn.addEventListener("click", () => setTypeView("personal"));
+        setTypeView(currentType);
+      } else {
+        caseStudy.appendChild(corporateView);
       }
-
-      corporateBtn.addEventListener("click", () => setTypeView("corporate"));
-      personalBtn.addEventListener("click", () => setTypeView("personal"));
-      setTypeView(currentType);
 
       // Render categorized subgroups into Corporate view:
       // - For "carousels": interactive arrow-controlled slide viewer matching reference UI
@@ -321,7 +325,7 @@
 
           const video = document.createElement("video");
           video.crossOrigin = "anonymous";
-          video.preload = "metadata";
+          video.preload = "auto";
           video.src = "../" + encodeURI(v.url);
           video.controls = true;
           video.loop = true;

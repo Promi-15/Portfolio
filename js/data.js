@@ -337,7 +337,8 @@ export const PROJECTS = [
     id: "ai-video",
     title: "AI Video",
     year: "2026",
-    agency: "AI Motion & Storytelling",
+    hideTypeTabs: true,
+    agency: "Personal AI Motion & Storytelling",
     tagline: "Generative AI video storytelling and visual direction.",
     overview:
       "Created AI-assisted video storytelling blending generative visuals, pacing, and sound design to bring original concepts to life.",
