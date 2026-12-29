@@ -67,10 +67,7 @@ export const PROJECTS = [
         name: "New Year",
         images: [
           "assets/projects/greetings/new-year/New year greetings 1 2027.png",
-          "assets/projects/greetings/new-year/New year greetings 2 2027.png",
           "assets/projects/greetings/new-year/New year greetings 3 2027.png",
-          "assets/projects/greetings/new-year/New year greetings 4 2027.png",
-          "assets/projects/greetings/new-year/New year greetings 5 2027.png",
           "assets/projects/greetings/new-year/New year greetings 5 2032.png",
           "assets/projects/greetings/new-year/New year greetings 6 2027.png",
           "assets/projects/greetings/new-year/New year greetings 7 2027.png",
