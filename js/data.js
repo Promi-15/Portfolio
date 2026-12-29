@@ -78,13 +78,10 @@ export const PROJECTS = [
       {
         name: "Thanksgiving",
         images: [
-          "assets/projects/greetings/thanksgiving/Thanks giving 1.png",
           "assets/projects/greetings/thanksgiving/Thanks giving 2.png",
           "assets/projects/greetings/thanksgiving/Thanks giving 3.png",
           "assets/projects/greetings/thanksgiving/Thanks giving 4.png",
           "assets/projects/greetings/thanksgiving/Thanks giving 5.png",
-          "assets/projects/greetings/thanksgiving/Thanks giving 6.png",
-          "assets/projects/greetings/thanksgiving/Thanks giving 7.png",
         ],
       },
       {
