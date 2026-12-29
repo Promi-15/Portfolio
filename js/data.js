@@ -114,9 +114,6 @@ export const PROJECTS = [
           "assets/projects/greetings/liberation-day/Liberation Day goa 1.png",
           "assets/projects/greetings/liberation-day/Liberation Day goa 3.png",
           "assets/projects/greetings/liberation-day/Liberation Day goa 5.png",
-          "assets/projects/greetings/liberation-day/Liberation Day goa 5.1.png",
-          "assets/projects/greetings/liberation-day/Liberation Day goa 6.png",
-          "assets/projects/greetings/liberation-day/Liberation Day goa 6.1.png",
         ],
       },
       {
