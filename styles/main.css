@@ -53,10 +53,13 @@ body {
   cursor: default;
 }
 
-body.has-custom-cursor,
+body.has-custom-cursor {
+  cursor: default;
+}
+
 body.has-custom-cursor a,
 body.has-custom-cursor button {
-  cursor: none;
+  cursor: pointer;
 }
 
 a {
@@ -217,18 +220,19 @@ p {
   position: fixed;
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border: 1.5px solid var(--foreground);
   border-radius: 50%;
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%, -50%) scale(1);
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.25s ease,
-              background-color 0.25s ease,
-              opacity 0.25s ease;
+  will-change: transform;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(1);
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease,
+              opacity 0.2s ease;
   mix-blend-mode: difference;
   opacity: 0;
 }

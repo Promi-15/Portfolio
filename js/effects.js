@@ -16,12 +16,35 @@ export function initCustomCursor() {
   let my = window.innerHeight / 2;
   let cx = mx;
   let cy = my;
+  let rafId = null;
 
-  window.addEventListener("pointermove", (e) => {
-    mx = e.clientX;
-    my = e.clientY;
-    cursor.classList.add("is-visible");
-  });
+  function render() {
+    cx += (mx - cx) * 0.65;
+    cy += (my - cy) * 0.65;
+    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+
+    if (Math.abs(mx - cx) > 0.25 || Math.abs(my - cy) > 0.25) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      cx = mx;
+      cy = my;
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+      rafId = null;
+    }
+  }
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      cursor.classList.add("is-visible");
+      if (!rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    },
+    { passive: true }
+  );
 
   document.addEventListener("pointerover", (e) => {
     if (e.target.closest("a, button, .project-card")) {
@@ -34,15 +57,6 @@ export function initCustomCursor() {
       cursor.classList.remove("is-hovering");
     }
   });
-
-  function loop() {
-    cx += (mx - cx) * 0.22;
-    cy += (my - cy) * 0.22;
-    cursor.style.left = `${cx}px`;
-    cursor.style.top = `${cy}px`;
-    requestAnimationFrame(loop);
-  }
-  loop();
 }
 
 export function initSplitTextReveal() {
