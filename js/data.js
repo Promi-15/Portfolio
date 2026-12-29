@@ -61,8 +61,6 @@ export const PROJECTS = [
           "assets/projects/greetings/diwali/Diwali 3.png",
           "assets/projects/greetings/diwali/Diwali 4.png",
           "assets/projects/greetings/diwali/Diwali 5.png",
-          "assets/projects/greetings/diwali/Diwali 6.png",
-          "assets/projects/greetings/diwali/Diwali 8.png",
         ],
       },
       {
