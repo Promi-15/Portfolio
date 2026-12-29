@@ -47,11 +47,8 @@ export const PROJECTS = [
         name: "Holiday",
         images: [
           "assets/projects/greetings/holiday/Happy Holidays greetings 1.png",
-          "assets/projects/greetings/holiday/Happy Holidays greetings 2.png",
-          "assets/projects/greetings/holiday/Happy Holidays greetings 3.png",
           "assets/projects/greetings/holiday/Happy Holidays greetings 4.png",
           "assets/projects/greetings/holiday/Happy Holidays greetings 5.png",
-          "assets/projects/greetings/holiday/Happy Holidays greetings 6.png",
           "assets/projects/greetings/holiday/Happy Holidays greetings 7.png",
           "assets/projects/greetings/holiday/Happy Holidays greetings 8.png",
         ],
